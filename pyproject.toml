@@ -1,0 +1,68 @@
+[project]
+name = "reporttrace"
+version = "0.1.0"
+description = "Ask questions about public companies' 10-K reports, with every statement traced to its evidence."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "langchain>=1.5,<2",
+    "langchain-openai>=1.8,<2",
+    "langchain-chroma>=1.1,<2",
+    "fastapi",
+    "uvicorn",
+    "streamlit",
+    "httpx",
+    "beautifulsoup4",
+    "lxml",
+    "pydantic>=2",
+    "pydantic-settings",
+]
+
+[project.scripts]
+reporttrace = "reporttrace.launcher:main"
+reporttrace-ingest = "reporttrace.ingestion.cli:main"
+reporttrace-eval = "reporttrace.evaluation.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "hypothesis",
+    "ruff",
+    "mypy",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["aidlc-docs", ".aidlc-rule-details", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S104", "S105", "S106", "S108", "S311"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["reporttrace"]
+
+[[tool.mypy.overrides]]
+module = ["chromadb.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--cov=reporttrace --cov-report=term-missing"
+markers = ["network: needs the network (never run by default)"]
+
+[tool.coverage.run]
+omit = ["src/reporttrace/ui/*"]

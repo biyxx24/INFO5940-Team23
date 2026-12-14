@@ -4,16 +4,16 @@
 - **Project Name**: ReportTrace
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-20T04:59:57Z
-- **Current Stage**: INCEPTION complete (Units Generation approved 2026-11-20T18:03:17Z); paused before CONSTRUCTION at the team's request
+- **Current Stage**: CONSTRUCTION - U1 approved 2026-12-14T22:10:00Z; next U2 Functional Design
 - **Requirements Depth**: Comprehensive
 
 ## Workspace State
-- **Existing Code**: No
+- **Existing Code**: Yes (U0 and U1 generated on 2026-12-14)
 - **Programming Languages**: None found (planned: Python 3.12, per tech-env.md)
 - **Build System**: None found (planned: uv with pyproject.toml, per tech-env.md)
 - **Project Structure**: Empty (input documents and AI-DLC rule files only)
 - **Reverse Engineering Needed**: No
-- **Workspace Root**: c:\Users\33016\Desktop\INFO5940-Team23
+- **Workspace Root**: D:\Fall 2026\INFO5940\INFO5940-Team23 (moved from c:\Users\33016\Desktop\INFO5940-Team23 on 2026-12-14)
 
 ## Input Documents
 - `vision.md` - product vision, MVP scope (features F1 to F11), success metrics, open questions
@@ -49,19 +49,19 @@
 - [x] Units Generation (approved 2026-11-20T18:03:17Z; 5 units: U0 Project foundation, all four members; U1 Report library, Zheng Kang; U2 Evidence, Chengcheng Chen; U3 Agent and question service, Xihe Xu; U4 API, web page, launcher, and evaluation, Jiayi Luo)
 
 ### 🟢 CONSTRUCTION PHASE
-- [ ] Functional Design - EXECUTE (per unit)
+- [ ] Functional Design - EXECUTE (per unit; U0 and U1 done)
 - [ ] NFR Requirements - SKIP
 - [ ] NFR Design - SKIP
 - [ ] Infrastructure Design - SKIP
-- [ ] Code Generation - EXECUTE (per unit)
+- [ ] Code Generation - EXECUTE (per unit; U0 and U1 done)
 - [ ] Build and Test - EXECUTE
 
 Per-unit progress (construction order U0, U1, U2, U3, U4):
 
 | Unit | Functional Design | Code Generation |
 | --- | --- | --- |
-| U0 Project foundation | Not started | Not started |
-| U1 Report library | Not started | Not started |
+| U0 Project foundation | Approved 2026-12-14T19:10:00Z | Generated 2026-12-14; passed under the standing instruction; Cornell API check passed 2026-12-14; review by the other three members pending |
+| U1 Report library | Approved 2026-12-14T22:10:00Z (answers chosen by the AI under the standing instruction) | Approved 2026-12-14T22:10:00Z; demo library built and reviewed (10 companies, 30 reports, none replaced) |
 | U2 Evidence | Not started | Not started |
 | U3 Agent and question service | Not started | Not started |
 | U4 API, web page, launcher, and evaluation | Not started | Not started |
@@ -70,7 +70,7 @@ Per-unit progress (construction order U0, U1, U2, U3, U4):
 - [ ] Operations - PLACEHOLDER
 
 ## Current Status
-- **Lifecycle Phase**: INCEPTION complete
-- **Current Stage**: None (paused before CONSTRUCTION at the team's request)
-- **Next Stage**: CONSTRUCTION - Functional Design for U0 Project foundation; the first task of U0 is the Cornell API check
-- **Status**: Paused. Resume with a new request that starts with "Using AI-DLC, ..."
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Stage**: U1 Report library complete
+- **Next Stage**: Functional Design - U2 Evidence (Chengcheng Chen)
+- **Status**: U1 approved by Zheng Kang. U0 code waits for the review of the other three members. U2 Functional Design (Chengcheng Chen) can start
