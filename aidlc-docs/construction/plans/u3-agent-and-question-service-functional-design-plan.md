@@ -10,7 +10,7 @@ U3 (owner: Xihe Xu) builds the one agent and the service that answers a question
 
 **How to answer.** Write the letter of your choice after the answer tag of each question, with a short reason if you like. Each question marks one option as recommended; you may choose any option or describe another one under X. The answer tag stands exactly once in each question and nowhere else in this file, so that an answer cannot land in the wrong place (see Section 0 of `u2-evidence-functional-design-plan.md`).
 
-No question is answered in this file, no stage is approved by it, and no U3 code exists.
+All 24 questions were answered by Xihe Xu on 2026-12-15T20:09:19Z; the answers stand below. No stage is approved by this file, and no U3 code exists. Sections 0 to 8 are kept as they were written; Section 9 records the final detail review of 2026-12-15 and the state after it; Section 10 records the approval of the design by Xihe Xu on 2026-12-15T21:39:00Z.
 
 ---
 
@@ -44,7 +44,7 @@ Until Question 1 is answered, **U3 Functional Design is not formally started.** 
 - [x] Generate `business-logic-model.md`: the flows of `ask()` and `clear()`, the order of the middleware, the cleaning of the thread, every failure path, the test plan, and the coverage of the 23 acceptance criteria
 - [x] Check every artifact against `requirements.md` and `stories.md` and report each effect to Xihe Xu
 - [x] Present the completion message with its two options and wait for approval
-- [ ] Record the approval in `audit.md` and `aidlc-state.md`
+- [x] Record the approval in `audit.md` and `aidlc-state.md`
 
 ---
 
@@ -733,3 +733,134 @@ The answers of Xihe Xu of 2026-12-15T20:09:19Z were read against each other, aga
 
 - UC-4: `StepKind.ANSWER_CHECK` and new fields with defaults in `RunRecord` and `ToolCallRecord` in U0's `domain.py`. It needs the four owners of U0.
 - UC-5: notes appended to `component-methods.md` and `services.md`, including the new constructor of `QuestionService` that U4 calls.
+
+---
+
+## 9. Final Detail Review (R1, 2026-12-15)
+
+At the approval prompt, Xihe Xu asked for changes (audit entry of 2026-12-15T20:35:09Z): a final detail review of six points, with the design documents changed wherever a problem is confirmed. This is the "Request Changes" option of the stage. **The design is not approved.**
+
+**The two preconditions of Section 0 after this request.** The merge is done: local merge commit `1628379` of 2026-12-15 (parents `4f8e084` and `085249a`), with the UC-3 changes, this plan, and the three design documents. Nothing is pushed. The approval of U2 after UC-3 by Chengcheng Chen is still not on record.
+
+### 9.1 Steps
+
+- [x] Record the request in `audit.md` as changes requested, not as an approval
+- [x] Check the staged merge against the five points named by Xihe Xu and make the local merge commit (no push)
+- [x] Read the three design documents again against the U2 code after UC-3, `requirements.md`, `stories.md`, the review findings F2.1 to F2.7, and the installed LangChain and LangGraph sources
+- [x] Check offline, with the scripted fake model, the facts that the changes depend on (Section 9.2)
+- [x] Point 1, agent behaviour: change the system prompt; add BR-U3-69, BR-U3-72, and BR-U3-73
+- [x] Point 2, financial accuracy: add BR-U3-74 to BR-U3-77, the table "Who Guards What", and the three cases of the earlier review
+- [x] Point 3, tool budget: add BR-U3-70 and BR-U3-71; extend the table of cases to 13
+- [x] Point 4, conversations and recovery: add BR-U3-78 to BR-U3-80; change the roll-back method; add the table "What the Next Question Can See"
+- [x] Point 5, run log and events: add BR-U3-81 to BR-U3-85; rewrite the flow of `ask` around one `finish`
+- [x] Point 6, consistency: the order of the middleware, US-9.1 AC4, the compact answer, the events and types of `domain-entities.md`, the traceability of the 23 acceptance criteria, and the test plan
+- [x] Validate the three documents: rule numbers, references to rules and tests, the 23 acceptance criteria, tables, code fences, and character set
+- [x] Update `aidlc-state.md` and record every change in `audit.md`
+- [x] Present the review result, the open approvals, and the completion message with its two options
+- [x] Xihe Xu approves the design or asks for further changes (the open step of Section 1 is done together with an approval)
+
+### 9.2 Facts Checked Offline for the Review
+
+Every check used the scripted fake model and the sample library in a temporary folder. No network was used, no paid call was made, and no project file was changed by a check.
+
+| No. | Fact | Use in the design |
+| --- | --- | --- |
+| R1 | LangChain 1.6.0 composes the hooks that wrap a model call so that the first middleware in the list is the outermost (`_chain_model_call_handlers`) | BR-U3-12: the guard becomes the innermost hook |
+| R2 | In LangGraph 1.3.3, a call to a tool name that does not exist reaches `wrap_tool_call` with no tool object and gets the tool message "Error: ... is not a valid tool" | BR-U3-71 |
+| R3 | A `wrap_tool_call` wrapper can return an error tool message itself without running the tool; the evidence record is unchanged, and the run goes on | BR-U3-69 |
+| R4 | When the caller stops reading while the first call of a batch runs, closing the stream waits for that call, and the second call of the batch still runs | The stop flag of BR-U3-13 and BR-U3-83 |
+| R5 | With a stop flag that the wrapper reads, the second call does not run | The same |
+| R6 | After a cancel or a failure during a batch, the result of the finished call is a pending write without a fixed message ID. Removing the question's messages by ID then fails with "Attempting to delete a message with an ID that doesn't exist" | The roll-back of the first version was wrong for this case |
+| R7 | An empty update of the thread, followed by the removal by ID, restores the thread exactly in four cases (a cancel or a failure; a first or a later question), and the next question is answered normally. Copying the earlier checkpoint with `as_node="__copy__"` works as well | The roll-back method of Section 7 of `business-logic-model.md` |
+| R8 | The fixed suggestion "To ask about another company, change the selection." passes the real U2 check and reaches the shown answer, with the note of BR-U2-43 | BR-U3-29, US-9.1 AC4 |
+
+### 9.3 What the Review Changed
+
+Section 16.7 of `business-rules.md` lists the finding and the change for each of the six points. In numbers: 17 rules added (BR-U3-69 to BR-U3-85), 22 rules revised and marked, three parts of the system prompt rewritten, 20 tests added and 5 changed (88 in all), and 11 of the 23 rows of the traceability table extended. Sections 3 to 7, 10, 11, and 12 of `business-logic-model.md` and Sections 2 to 4 and 6 of `domain-entities.md` were changed.
+
+### 9.4 Behaviour That the Review Added and That No Answer of Section 4 Decided
+
+These follow from the six review points, and Xihe Xu decides on them with the approval of the design.
+
+| No. | Behaviour | Rule | Alternative |
+| --- | --- | --- | --- |
+| 1 | A call repeated within one question is not run again; it still counts towards the limit and shows a `TOOL_ERROR` step | BR-U3-69 | Leave it to the prompt alone; the repeat then runs and costs a tool run |
+| 2 | The question of a conversation that is cleared or left stops with the new code `CONVERSATION_CLOSED`, and no answer of a closed conversation is sent | BR-U3-78 | Let the question run to its end; the page then has to drop the late answer |
+| 3 | A conversation whose roll-back fails is deleted, and the next question starts a new conversation | BR-U3-79 | Keep a conversation that may be half rolled back |
+| 4 | The gate keeps one counter for the question and refuses to run a call beyond 10, as a second guard behind `ToolCallLimitMiddleware` | BR-U3-70 | Rely on the middleware alone, as before |
+| 5 | For another company, the first suggestion is the fixed sentence about changing the selection | BR-U3-29 | Ask the U2 owner for a fixed sentence in the note of BR-U2-43 |
+
+Effects on other units: UC-4 has two more fields with defaults (`question_length`, `conversation_reset`) and the status value `cancelled`. U4 must show `CONVERSATION_CLOSED` as a message and must close the iterator of `ask` when the page disconnects.
+
+### 9.5 Open Approvals After the Review
+
+Nothing below was approved in this file or in this session.
+
+| No. | Item | Who decides | State on 2026-12-15 | Effect on U3 Code Generation |
+| --- | --- | --- | --- | --- |
+| 1 | U3 Functional Design, as changed by review R1 | Xihe Xu | Not approved; waiting at the approval prompt | Blocks it: the stage gate |
+| 2 | U2 rules and code after UC-3 | Chengcheng Chen | No approval on record. UC-3 is in the local merge commit only; it cannot be reviewed by others before a push or another way of sharing | Blocks it (Question 1 C) |
+| 3 | The exception of Question 1 C: U3 Functional Design before the approval of U2 | The team | Proposed by Xihe Xu; no agreement on record | Does not block it technically; to be agreed, because the design was made under it |
+| 4 | UC-4: `StepKind.ANSWER_CHECK` and the new fields of `RunRecord` and `ToolCallRecord` in U0 `domain.py` | The four owners of U0 | Proposed; not approved; not applied | Blocks the steps that change `domain.py`, on which the steps, the run log, and the service depend |
+| 5 | RC-3: wording of FR-3.6 and US-3.1 AC5 for faults of the system | The team | Proposed; not approved; not applied | To be decided before the plan is approved: it decides one branch of `ToolGateMiddleware` (`TOOL_FAILURE`, BR-U3-16) and the tests UT-M3 and IT-20 |
+| 6 | UC-5: notes appended to `component-methods.md` and `services.md` | Xihe Xu, with the approval of this design; the team is informed | Proposed; the notes are written in `domain-entities.md` Section 7 and not appended | Does not block it; done when item 1 is approved |
+| 7 | RC-1, UC-2, RC-2 | The team; Zheng Kang for UC-2 | Proposed; not approved; not applied | Do not block it; U3 is designed on the approved rules |
+| 8 | Review of U0 after UC-1 | Chengcheng Chen, Jiayi Luo | Open | Does not block it |
+| 9 | The live check with the real model (Question 23) | Xihe Xu | Not authorized; the demo library is not on this laptop | Does not block it; run after the code, when authorized |
+
+---
+
+## 10. Approval and Supplementary Requirements (2026-12-15)
+
+Xihe Xu, the owner of U3, approved the U3 Functional Design as revised by review R1 on 2026-12-15T21:39:00Z ("Continue to Next Stage"). The message is recorded complete in `audit.md` under that time. It also gives supplementary requirements, which are part of the approval and are written into the design documents. **The approval covers the U3 Functional Design only.** It does not approve the Code Generation plan, and it is not an approval in the name of any other member. Sections 9.1 to 9.5 are kept as they were written before the approval; Section 10.5 gives the state after it.
+
+### 10.1 Steps
+
+- [x] Record the approval message, complete and unchanged, in `audit.md`
+- [x] Write the supplementary requirements into `business-rules.md`, `business-logic-model.md`, and `domain-entities.md` (Section 10.2)
+- [x] Validate the three documents again: 88 rules, 89 planned tests, the 23 acceptance criteria, references, tables, and character set
+- [x] Apply change request UC-5 (Question 24 A): append the dated notes to `component-methods.md` and `services.md`; their approved text is not changed
+- [x] Mark the open steps of Sections 1 and 9.1 as done
+- [x] Update `aidlc-state.md`
+- [x] Check again every approval that U3 Code Generation depends on, from the records only (Section 10.5)
+
+### 10.2 How Each Point of the Approval Is Applied
+
+| No. | Point of the approval | Where it stands in the design |
+| --- | --- | --- |
+| 1 | BR-U3-69 agreed: a repeated call is refused and counts towards the 10 calls. Tell an invalid repeat apart from a new try that has a reason. When a call failed for lack of evidence and the agent has since retrieved that evidence, the new try is allowed | BR-U3-69 rewritten; BR-U3-87 added. The gate keeps, for each calculation that returned an error, the sources that were missing; the same call runs again when one of them is in the evidence now. Tests UT-M9 and IT-33 changed |
+| 2 | The run log tells apart the calls that ran, the repeats that were refused, the calls blocked over the limit, and the budget used | BR-U3-88 added; BR-U3-70 changed. Fields `executed_tool_calls`, `repeated_tool_calls`, `blocked_tool_calls`, and `budget_used` (executed plus repeated, never more than 10); status `repeated` for one call. Tests UT-Q7 and UT-P6 changed |
+| 3 | BR-U3-78 agreed: a question whose conversation is cleared or left is stopped with `CONVERSATION_CLOSED` | No change; the rule stands as written |
+| 4 | BR-U3-79 agreed: a conversation whose roll-back fails is deleted, and `conversation_reset=true` is logged | No change; the rule stands as written |
+| 5 | FR-3.3 stays for a comparison of three years and several line items. The core of the question first, evidence reused, the calls divided between searches, figure look-ups, and calculations. What cannot be finished is named exactly. No own arithmetic, no invented number, no way round the limit | BR-U3-86 added; the system prompt changed in "How to work" 3, 6, and 8. Test IT-34 added |
+
+### 10.3 A Reading by the AI That Xihe Xu May Want to Check
+
+"A new try that has a reason" is applied to `calculate` only. Its result depends on the evidence record: the same call fails with `UNSUPPORTED_OPERAND` while a source is missing and succeeds once the source is retrieved (checked in `src/reporttrace/evidence/calculate.py`). The three library tools (`search_report`, `read_section`, `find_financial_data`) read a library that does not change during a question, so the same call with the same arguments gives the same result and is always refused as an invalid repeat. A call with a changed query, section, year, or line item is not a repeat at all and always runs. If a wider rule is wanted, it is a change to BR-U3-69 and BR-U3-87 through "Request Changes".
+
+### 10.4 Whether a Formal Change Approval Is Needed
+
+| Item | Result |
+| --- | --- |
+| Requirements and user stories | None is changed. FR-3.3 stays as approved. RC-3 (FR-3.6, US-3.1 AC5) was already proposed and is still open |
+| UC-4 (U0 `domain.py`) | The proposal grows by the fields `repeated_tool_calls` and `budget_used` and by the status value `repeated`. It was open before and still needs the four owners of U0. Nothing of it is applied |
+| UC-5 (`component-methods.md`, `services.md`) | Applied on 2026-12-15 with this approval, as Question 24 A says: one dated note appended to each file. The other members are informed; the owner of U4 builds from these files |
+| U2 | Nothing in U2 is changed by the supplementary requirements |
+| U4 | U4 must show `CONVERSATION_CLOSED` as a message and must close the iterator of `ask` when the page disconnects. This is an obligation for the U4 design, not a change to an approved document |
+
+### 10.5 Approvals After This Approval (checked from the records on 2026-12-15)
+
+Nothing below was approved in this file or in this session, except item 1, which Xihe Xu approved in their own words.
+
+| No. | Item | Who decides | State | Effect on U3 Code Generation |
+| --- | --- | --- | --- | --- |
+| 1 | U3 Functional Design (review R1 and the supplementary requirements) | Xihe Xu | **Approved 2026-12-15T21:39:00Z** | Met |
+| 2 | U2 rules and code after UC-3 | Chengcheng Chen | No approval on record. UC-3 is in local commits only; the other members cannot read it before it is pushed or shared in another way | Blocks the generation of code (Question 1 C). The plan can be written |
+| 3 | The exception of Question 1 C | The team | Proposed by Xihe Xu; no agreement on record | To be agreed; the design and the plan were made under it |
+| 4 | UC-4 | The four owners of U0: Zheng Kang, Chengcheng Chen, Xihe Xu, Jiayi Luo | Proposed; not approved; not applied. No statement of any of the four is on record | Blocks the step that changes `domain.py` and every step that needs the new fields |
+| 5 | RC-3 | The team | Proposed; not approved; not applied | Decides one branch of `ToolGateMiddleware` (`TOOL_FAILURE`) and the tests UT-M3 and IT-20 |
+| 6 | UC-5 | Xihe Xu, with the approval of this design | **Applied 2026-12-15** | Met |
+| 7 | RC-1, UC-2, RC-2 | The team; Zheng Kang for UC-2 | Proposed; not approved; not applied | Do not block it |
+| 8 | Review of U0 after UC-1 | Chengcheng Chen, Jiayi Luo | Open | Does not block it |
+| 9 | The live check with the real model (Question 23) | Xihe Xu | Not authorized | Does not block it; run after the code, when authorized |
+| 10 | The U3 Code Generation plan | Xihe Xu | Not written at the time of this record | The stage gate of Code Generation |

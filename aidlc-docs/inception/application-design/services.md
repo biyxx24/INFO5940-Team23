@@ -125,3 +125,5 @@ Both processes are started with the same Python interpreter (`sys.executable`), 
 | Selection changed | Shows the note and labels earlier answers; sends the new selection with the old ID | The selection differs, so a new conversation starts with a new ID (FR-2.5) |
 | Clear | Calls `DELETE /api/conversations/{id}`, drops the ID, and empties the chat | Forgets the conversation and its thread |
 | Backend restarts | Still holds the old ID and sends it with the next question | The ID is unknown, so a new conversation starts. All earlier conversations are gone |
+
+Note (U3 Functional Design, approved 2026-12-15): S1 as built differs from this document in its failure handling. A library fault or a failure inside a tool ends the question with an error, as proposed in RC-3. A failed question is rolled back. A question whose conversation is cleared or left ends with CONVERSATION_CLOSED. Steps are streamed with stream_mode=["updates", "custom"]. The full list is in aidlc-docs/construction/u3-agent-and-question-service/functional-design/domain-entities.md, Section 6. The text above is kept as approved.

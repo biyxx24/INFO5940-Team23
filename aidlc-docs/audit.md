@@ -1559,3 +1559,195 @@ Next: the local merge commit; its hash is recorded in the next entry."
 **Context**: Git merge of origin/main (085249a) into main (4f8e084) with change request UC-3 and the U3 Functional Design documents; local commit confirmed by Xihe Xu, no push. No approval of any stage, change request, or other member is recorded by this entry.
 
 ---
+## Git - Local Merge Commit Made (Not Pushed)
+**Timestamp**: 2026-12-15T20:40:31Z
+**User Input**: "(No new input. The commit was confirmed in the entry of 2026-12-15T20:35:09Z.)"
+**AI Response**: "Made the local merge commit 1628379 'Merge origin/main; apply U2 change request UC-3; add U3 Functional Design' on `main`. Parents: 4f8e084 (main) and 085249a (origin/main). 51 files differ from the first parent and 42 from the second. The merge is closed (no MERGE_HEAD), the working tree was clean after the commit, and `main` is 2 commits ahead of `origin/main` and 0 behind. Nothing is pushed; a push needs a new instruction from Xihe Xu. No hook was skipped. This entry and the work that follows it (final detail review of the U3 Functional Design) are not part of that commit."
+**Context**: Git merge of origin/main with change request UC-3 and the U3 Functional Design documents; local only. No approval of any stage, change request, or other member is recorded by this entry.
+
+---
+## Functional Design - U3 Agent and Question Service: Final Detail Review Started; User Message During the Work
+**Timestamp**: 2026-12-15T21:03:04Z
+**User Input**: "continue"
+**AI Response**: "The message arrived while the final detail review requested on 2026-12-15T20:35:09Z was in progress. It is read as an instruction to go on with that review; it approves nothing. Work done so far in the review: the three U3 design documents were read again in full against the U2 code after UC-3 (tool error codes, the reasons of the answer check, the notes, the output format of find_financial_data), against requirements.md and stories.md (FR-3.3 to FR-3.6, FR-5.1, FR-6.2 to FR-6.5, FR-8.5 to FR-8.8, FR-9.1 to FR-9.3, FR-10.1, FR-10.2, US-3.1, US-3.2, US-5.1 AC1, US-8.2, US-9.1), against the review findings on Walmart, Pfizer, and NVIDIA recorded in this file (F2.1 to F2.7), and against the installed LangChain 1.6.0 and LangGraph 1.3.3 sources. Two offline probes were run with the scripted fake model and the sample library in a temporary folder (no network, no paid call, no project file changed). Results: (1) when the caller stops reading while a tool of a batch runs, closing the agent stream waits for that tool, and the other calls of the same model message still run unless the tool wrapper reads a stop flag; (2) a tool result of an unfinished step is held as a pending write without a fixed message ID, so the roll-back by RemoveMessage described in the design fails with 'Attempting to delete a message with an ID that doesn't exist'; an empty update of the thread first, then the removal by ID, restores the thread exactly, for a cancel and for a failure in the second call of a batch, for a first and for a later question, and the next question is then answered normally; (3) a wrapper can answer a repeated call itself without running the tool; (4) a call to a tool name that does not exist passes through the wrapper and gets LangChain's error tool message. The changes to the design documents follow in the next entry."
+**Context**: CONSTRUCTION - Functional Design U3 Agent and question service, final detail review (changes requested by Xihe Xu at the approval prompt). No approval is recorded by this entry.
+
+---
+## Functional Design - U3 Agent and Question Service: Final Detail Review R1 Done, Design Documents Changed
+**Timestamp**: 2026-12-15T21:14:22Z
+**User Input**: "(No new input. The review was requested in the entry of 2026-12-15T20:35:09Z; the message 'continue' is in the entry before this one.)"
+**AI Response**: "Carried out the final detail review of the six points and changed the U3 design documents where a problem was confirmed. No code was written, no test was changed, no paid call was made, and nothing was committed or pushed after the merge commit 1628379.
+
+Point 1, agent behaviour. Finding: the prompt asked the agent not to repeat calls and nothing enforced it; planning within the budget, reuse of evidence already in the conversation, and a check of the evidence before the answer were not stated; the prompt asked for a search of each year only 'when the question concerns more than one of them', which was weaker than FR-5.1 and US-5.1 AC1. Change: the part 'How to work' of the system prompt is rewritten (8 points); new rules BR-U3-69 (a call repeated within one question is refused by the tool gate, counts, and shows a TOOL_ERROR step), BR-U3-72 (planning within the budget, prompt only), BR-U3-73 (at least one search for every selected year). Code still never chooses a tool or an order (BR-U3-4).
+
+Point 2, financial accuracy. Finding: the rules did not say when a figure may be called total revenue, how a change that the report itself states is used, or how missing information is named; the three cases of the earlier review were not written out for U3. Change: BR-U3-74 (name exactly what is missing; no conclusion without a cited source), BR-U3-75 (a change stated by the report is a quoted figure), BR-U3-76 (total revenue only for a figure filed as total revenues), BR-U3-77 (no change and no growth wording across a restatement, a reclassification, or a stock split); a table of each risk with what the tools, the prompt, and the check do and what is left to the model (business-rules.md Section 16.3); the Walmart, Pfizer, and NVIDIA cases with the values of findings F2.1, F2.6, and F2.7 (Section 16.4) and as worked examples (business-logic-model.md Section 12). FR-6.3 and D1 are unchanged; USE_MOST_RECENT_REPORT stays False; RC-1, UC-2, and RC-2 are not applied.
+
+Point 3, tool budget. Finding: the limit of the second attempt was derived from stream events with no single counter; a tool name that does not exist and several edge cases were not described. Change: BR-U3-70 (one counter of the question in the tool gate, the only source of the second limit; a second guard behind ToolCallLimitMiddleware, which stays the enforcement as Question 4 A says), BR-U3-71 (a tool name that does not exist); the table of cases now has 13 rows, among them several calls in one message, a batch that crosses the limit in either attempt, exactly 10 calls with and without a further request, a second attempt with no call left, and an unreadable first answer.
+
+Point 4, conversations and recovery. Finding (confirmed by an offline probe): the roll-back by RemoveMessage alone fails when a tool result of an unfinished step is still a pending write; after a cancel, the other calls of the same model message still ran; a question for a conversation that was cleared while answering had no defined result, and that conversation's question ran to its end. Change: the roll-back method (stop flag, close the stream, empty update, removal by ID, evidence copy; a conversation whose roll-back fails is deleted); BR-U3-78 (a closed conversation is unknown at once and its running question stops with the new code CONVERSATION_CLOSED; no answer of a closed conversation is sent), BR-U3-79, BR-U3-80; a table of what the next question can see after each event (business-logic-model.md Section 7.1).
+
+Point 5, run log and events. Finding (as Xihe Xu noted): INVALID_QUESTION and CONVERSATION_BUSY were returned before run_id and started_at existed; the release of the conversation was in a 'finally' block that also ran for a request that had never acquired it; a request that had ended with an error could be logged again as CANCELLED when the caller closed the generator. Change: BR-U3-81 (the first statement of ask makes the run with its ID and times), BR-U3-82 (phases created, validated, admitted, running, finalized; one function 'finish' writes the one log line and releases), BR-U3-83 (the order for an answer, an error, and a cancel; release before the final event; nothing after 'finalized'), BR-U3-84 (start_question and finish_question take the run ID; only the holder releases), BR-U3-85 (the log line of a request that did not run; status answered, error, or cancelled). Section 3 of business-logic-model.md is rewritten.
+
+Point 6, consistency. Findings: ModelCallGuardMiddleware was the outermost middleware and would have reported a defect of another middleware as MODEL_ERROR (BR-U3-12: it is now the innermost); US-9.1 AC4 asks the answer to suggest changing the selection and no rule produced that sentence (BR-U3-29: a fixed first suggestion, checked against the real U2 check); the compact answer left out the formula of a calculated row; tool_finished did not name the status of a call that ends the question. The signatures, events, error codes, statuses, and the fields of RunRecord and ToolCallRecord were made the same in the three documents. The ten reasons of the retry message match the reasons of the U2 check, and the tool error codes match the U2 tools.
+
+In numbers: 17 rules added (BR-U3-69 to BR-U3-85), 22 revised and marked, 20 tests added and 5 changed (88 in the test plan), 11 of the 23 rows of the traceability table extended. Validation of the three design documents: rule numbers 1 to 85 without a gap, every referenced rule and test defined, the 23 acceptance criteria present in order, tables and code fences consistent, ASCII, CRLF: no problems. Files changed (working tree, not committed): business-rules.md, business-logic-model.md, domain-entities.md, the U3 plan (new Section 9 with checkbox steps, the facts checked, the new behaviour, and the open approvals), aidlc-state.md, audit.md.
+
+Behaviour added by the review that no answer of the plan decided, for the decision of Xihe Xu with the approval of the design: the refusal of a repeated call (BR-U3-69), CONVERSATION_CLOSED (BR-U3-78), the deletion of a conversation whose roll-back fails (BR-U3-79), the second guard on the counter (BR-U3-70), and the fixed suggestion for another company (BR-U3-29). Effect on other units: UC-4 has two more fields with defaults and one more status value; U4 must show CONVERSATION_CLOSED and close the iterator of ask when the page disconnects.
+
+Open approvals, none given or recorded here: the U3 Functional Design (Xihe Xu); U2 after UC-3 (Chengcheng Chen; UC-3 is in the local commit only and cannot be reviewed by others before a push); the exception of Question 1 C (the team); UC-4 (the four owners of U0); RC-3 (the team); UC-5 (with the approval of the design); RC-1, UC-2, RC-2 (not applied). No U3 Code Generation plan was created, as the request asks for it only after the necessary approvals."
+**Context**: CONSTRUCTION - Functional Design U3 Agent and question service, changes requested at the approval prompt and made (review R1). Extensions Security Baseline, Property-Based Testing, and Resiliency Baseline are disabled (aidlc-state.md), so no extension rule was enforced. No approval of any stage, change request, or other member is recorded by this entry.
+
+---
+## Functional Design - U3 Agent and Question Service: Approval Prompt After Review R1
+**Timestamp**: 2026-12-15T21:14:56Z
+**AI Prompt**: "Functional Design Complete - u3-agent-and-question-service (after the final detail review R1). REVIEW REQUIRED: please examine the functional design artifacts at aidlc-docs/construction/u3-agent-and-question-service/functional-design/. WHAT'S NEXT? You may: Request Changes - ask for modifications to the functional design based on your review; or Continue to Next Stage - approve functional design and proceed to Code Generation. Reported with the prompt, in Chinese: the result of the local merge commit and of the five checks before it; the findings and changes of the six review points; the behaviour that the review added; the state of the approvals of U2 after UC-3, RC-3, UC-4, and UC-5; which of them block U3 Code Generation and which can be handled later; that the changes of review R1 are not committed and that nothing is pushed."
+**Context**: CONSTRUCTION - Functional Design U3 Agent and question service, Step 7 (completion message, repeated after the requested changes). Waiting for the answer of Xihe Xu. Approving the design does not start Code Generation by itself: by Question 1 C and by the request of 2026-12-15T20:35:09Z, the Code Generation plan waits for the approval of U2 after UC-3 by Chengcheng Chen.
+
+---
+## Functional Design - U3 Agent and Question Service: Response to the Approval Prompt After Review R1 (Approval by Xihe Xu, With Supplementary Requirements)
+**Timestamp**: 2026-12-15T21:39:00Z
+**User Input**: "Continue to Next Stage — I approve the R1 revised U3 Functional Design.
+
+我已经审阅了 R1 修订后的三份 U3 Functional Design 文档。整体设计符合我的预期，包括 Agent 自主决策、财务准确性、工具调用预算、证据验证、多轮对话、异常恢复和运行日志管理。
+
+作为 U3 负责人，我正式批准 R1 修订后的 U3 Functional Design。
+
+对于本次审查中新增加的三个设计决定，我的意见如下。
+
+1. BR-U3-69：同意重复工具调用被拒绝并计入10次调用预算，避免 Agent 陷入无效的重复调用。
+
+但请进一步区分无效重复调用和具有合理依据的重新尝试。如果第一次调用由于缺少证据而失败，之后 Agent 已经获取了新的相关证据，应允许合理的重新尝试。
+
+同时在运行日志中明确区分实际执行次数、重复拒绝次数、超出预算被拦截的次数以及实际消耗的预算。
+
+2. BR-U3-78：同意在用户清除会话或更换 Selection 时，终止当前尚未完成的问题，并使用 CONVERSATION_CLOSED 错误码，确保旧会话的答案不会污染新的会话。
+
+3. BR-U3-79：同意在回滚失败时删除受影响的会话，并记录 conversation_reset=true。优先保证后续对话的数据一致性和可靠性。
+
+对于三年、多指标比较可能超过10次工具调用预算的问题，继续遵守 FR-3.3。
+
+Agent 应优先完成用户最核心的问题，充分复用已经获得的证据，合理分配检索、财务查询和计算预算。对于无法完成的部分，应明确说明具体缺失的信息，禁止通过自行计算、虚构数据或绕过工具限制完成回答。
+
+请将以上细节作为本次审批的补充要求，同步更新相关设计文档。如果其中任何一项需要重新经过正式变更审批，请明确指出并通过现有 workflow 处理。
+
+接下来请完成以下工作。
+
+第一，正式记录 U3 Functional Design Approval。
+
+- 在 audit.md 中完整记录我的审批意见和设计决定。
+- 更新 aidlc-state.md，准确反映 U3 Functional Design 的审批状态。
+- 按照 Q24 和 UC-5 的约定同步相关接口说明。
+- 保留原有的审批历史和所有组员的贡献记录。
+
+第二，完成 R1 修订内容的本地提交。
+
+请将 R1 的设计文档、审批记录及相关更新进行一次独立的 local commit。
+
+提交前检查文件完整性、敏感信息和 Git 状态。
+
+暂时不要 push，不要覆盖其他组员的工作。
+
+第三，继续推进 U3，准备进入 Code Generation Plan。
+
+请重新核对 U2 UC-3、UC-4、RC-3 以及其他必要的审批状态，明确哪些前置条件已经满足，哪些仍需团队确认。
+
+不要以其他成员的名义记录批准。
+
+在满足必要的审批条件后，正式进入 U3 Code Generation Plan 阶段。
+
+请根据最终批准的 Functional Design，制定详细的代码生成计划，覆盖以下模块：
+
+1. prompts.py
+2. middleware.py
+3. factory.py
+4. steps.py
+5. conversations.py
+6. run_log.py
+7. service.py
+8. live_check.py
+9. 必要的共享数据结构变更。
+10. Unit Tests、Integration Tests 和 Property-based Tests。
+
+每个开发步骤都需要明确：
+
+- 需要创建或修改的文件。
+- 对应的 Functional Design 和 Business Rules。
+- 具体实现内容。
+- 与其他模块之间的依赖关系。
+- 输入、输出及接口。
+- 异常处理机制。
+- 对应的测试和验收标准。
+
+确保完整覆盖全部23条 Acceptance Criteria，以及 R1 修订后的所有 Business Rules 和测试场景。
+
+我希望最终的 U3 能够体现真正的 Agent 自主决策、多步骤工具调用、动态检索、财务计算、证据验证和错误自我修正能力。
+
+在保证功能完整性的同时，避免过度设计和不必要的代码复杂度。
+
+请继续严格遵循现有 CLAUDE.md 和 AI-DLC workflow。
+
+如果仍有审批事项阻碍 Code Generation，请先完成当前流程允许的所有工作，并向我列出具体需要哪些成员确认、确认什么内容，以及对应的审批回复模板。
+
+完成 Code Generation Plan 后，向我展示完整计划并等待我的审批。
+
+本次批准仅针对 U3 Functional Design，不代表自动批准 Code Generation Plan，也不要提前生成正式代码。
+
+正式文档保持英文，向我汇报时使用中文。"
+**AI Response**: "Logged the response before any other work. Reading of the response: (1) Xihe Xu, as owner of U3, chooses 'Continue to Next Stage' and approves the U3 Functional Design as revised by review R1. The approval covers the three decisions that the review added (BR-U3-69, BR-U3-78, BR-U3-79) and comes with supplementary requirements: a justified new try of a call that failed for lack of evidence is to be told apart from an invalid repeat; the run log is to show separately the calls that were run, the repeats that were refused, the calls blocked over the limit, and the budget used; for a comparison that needs more than 10 calls, FR-3.3 stays, the agent serves the core of the question first, and no part is filled by its own arithmetic, by invented data, or by a way round the tool limits. These requirements are written into the design documents as part of this approval. (2) The approval is for the U3 Functional Design only. It does not approve the Code Generation plan, and no code is generated. (3) The notes of UC-5 are appended as agreed in Question 24. (4) The changes of review R1, the approval records, and the related updates go into one separate local commit; no push. (5) The approvals of U2 after UC-3, UC-4, and RC-3 are checked again; nothing is recorded in the name of another member; the work that the workflow allows is done, and the Code Generation plan is shown to Xihe Xu for approval. The results are recorded in the next entries."
+**Context**: CONSTRUCTION - Functional Design U3 Agent and question service, Step 8 and Step 9 (explicit approval by the unit owner, Xihe Xu). No approval of another member, of a change request that needs other members, or of the Code Generation plan is recorded by this entry.
+
+---
+## Functional Design - U3 Agent and Question Service: Approval Recorded, Supplementary Requirements Written Into the Design
+**Timestamp**: 2026-12-15T21:45:50Z
+**User Input**: "(No new input. The approval and its supplementary requirements are recorded complete in the entry of 2026-12-15T21:39:00Z.)"
+**AI Response**: "Recorded the approval of the U3 Functional Design by its owner, Xihe Xu (2026-12-15T21:39:00Z, 'Continue to Next Stage'), and wrote the supplementary requirements of the approval into the design. No earlier entry, approval, or contribution of any member was changed or removed.
+
+Design decisions of Xihe Xu recorded with the approval: (1) BR-U3-69 agreed: a repeated tool call is refused and counts towards the 10 calls; an invalid repeat and a new try that has a reason are told apart. (2) BR-U3-78 agreed: a question whose conversation is cleared or whose selection is changed is stopped with the code CONVERSATION_CLOSED. (3) BR-U3-79 agreed: a conversation whose roll-back fails is deleted and conversation_reset=true is logged. (4) FR-3.3 stays for comparisons of three years and several line items.
+
+Changes to the three design documents (aidlc-docs/construction/u3-agent-and-question-service/functional-design/):
+- business-rules.md: an 'Approval' paragraph in the header. BR-U3-69 rewritten: the three library tools read a library that does not change during a question, so the same call is always refused; a calculation that returned a result is refused; a calculation that returned an error is run again when at least one of the sources that were missing is in the evidence now; a call with changed arguments is a new call. BR-U3-70 changed: budget_used. BR-U3-72 points to the new rules. System prompt: 'How to work' points 3, 6, and 8 changed (core of the question first, reuse of evidence, division of the calls, exact naming of what is missing). New Section 17 with BR-U3-86 (when the budget does not cover the question), BR-U3-87 (a justified new try), BR-U3-88 (four numbers in the run log: executed_tool_calls, repeated_tool_calls, blocked_tool_calls, budget_used = executed plus repeated, never more than 10; status 'repeated' for one call), and a table that says for each requirement whether a formal change approval is needed. Section 15: the rows of UC-4, UC-5, and review R1 updated.
+- business-logic-model.md: the tool gate (Section 5), case 14 of the budget table (Section 6), the counts of the run log (Section 11), tests UT-M9, UT-Q7, UT-P6, and IT-33 changed, test IT-34 added (a comparison that needs more than 10 calls), traceability rows of US-3.1 AC3 and AC4 extended.
+- domain-entities.md: the proposal UC-4 grows by the fields repeated_tool_calls and budget_used and by the status value 'repeated'; the gate keeps a SeenCall for each call; Section 7 dated.
+
+Validation after the changes: 88 rules numbered without a gap (BR-U3-1 to BR-U3-88), 89 planned tests, each referenced rule and test exists, all 23 acceptance criteria are in the traceability table, tables are consistent, the three documents are ASCII with CRLF line ends.
+
+Reading by the AI, written in plan Section 10.3 for the owner to check: 'a new try that has a reason' is applied to calculate only, because only its result depends on the evidence (UNSUPPORTED_OPERAND while a source is missing; checked in src/reporttrace/evidence/calculate.py). A call with a changed query, section, year, or line item is never a repeat.
+
+Formal change approvals: none new. No requirement and no user story is changed. UC-4 was already open; it grows by two fields and one status value and still needs the four owners of U0; nothing of it is applied. RC-3 stays proposed. U2 is not changed.
+
+Records: plan u3-agent-and-question-service-functional-design-plan.md: the open steps of Sections 1 and 9.1 marked done, new Section 10 (steps, how each point is applied, the reading above, change approvals, approvals after this approval). aidlc-state.md: U3 Functional Design 'Approved 2026-12-15T21:39:00Z by Xihe Xu', with the history kept; U3 Code Generation 'Not started'.
+
+Approvals checked again from the records (audit.md, aidlc-state.md, and 'git ls-remote origin': origin/main is still 085249a, so no member has pushed a new record): U2 after UC-3: no approval by Chengcheng Chen on record; UC-3 exists in local commits only. The exception of Question 1 C: no team agreement on record. UC-4: no statement of any of the four owners of U0 on record. RC-3: no team decision on record. RC-1, UC-2, RC-2: proposed, not applied. Review of U0 after UC-1 by Chengcheng Chen and Jiayi Luo: open. Live check: not authorized. Nothing was recorded in the name of another member."
+**Context**: CONSTRUCTION - Functional Design U3 Agent and question service, Step 9 (approval recorded, stage marked complete for U3). The approval covers the U3 Functional Design only. No approval of another member, of UC-4, of RC-3, or of the Code Generation plan is recorded by this entry.
+
+---
+
+## Change Request - Application Design: UC-5 Applied (Notes Appended to component-methods.md and services.md)
+**Timestamp**: 2026-12-15T21:45:50Z
+**Request**: Question 24 A of the U3 Functional Design plan (answer of Xihe Xu, 2026-12-15T20:09:19Z): 'Include a dedicated interface difference table in U3 domain-entities.md and append dated references to component-methods.md and services.md through the appropriate change process. Preserve the original approved content and document the reason for every interface change.' The request of 2026-12-15T21:39:00Z asks to apply it with the approval of the design.
+**Current State**: Application Design approved 2026-11-20T08:06:56Z. U3 Functional Design approved by Xihe Xu 2026-12-15T21:39:00Z. U4 not started.
+**Impact Assessment**: Low impact; modify by appending. One dated note at the end of each of the two files points to the table of differences in domain-entities.md Section 6 of U3, which gives the reason for each difference. The approved text of both files is unchanged, byte for byte (22,723 and 8,693 bytes before the notes). No code, requirement, or user story is changed. The owner of U4, Jiayi Luo, builds from these files and is to be informed.
+**User Confirmation**: "按照 Q24 和 UC-5 的约定同步相关接口说明。" (Xihe Xu, 2026-12-15T21:39:00Z). No confirmation of another member is on record, and none is recorded here.
+**Action Taken**: Appended the note written in domain-entities.md Section 7 to aidlc-docs/inception/application-design/component-methods.md (C6, C7, C9, C10 as built) and to aidlc-docs/inception/application-design/services.md (failure handling of S1, CONVERSATION_CLOSED, the stream modes).
+**Artifacts Affected**: aidlc-docs/inception/application-design/component-methods.md, aidlc-docs/inception/application-design/services.md, aidlc-docs/construction/u3-agent-and-question-service/functional-design/domain-entities.md (Section 7), aidlc-docs/aidlc-state.md
+
+---
+## Git - Review R1 and Approval of the U3 Functional Design: Checks Before the Second Local Commit
+**Timestamp**: 2026-12-15T21:46:36Z
+**User Input**: "(No new input. The commit was requested in the entry of 2026-12-15T21:39:00Z: '请将 R1 的设计文档、审批记录及相关更新进行一次独立的 local commit。提交前检查文件完整性、敏感信息和 Git 状态。暂时不要 push，不要覆盖其他组员的工作。')"
+**AI Response**: "Checked the working tree before the commit. Nothing is pushed.
+
+1. Git state. Branch main at 1628379, 2 commits ahead of origin/main (085249a) and 0 behind; origin/main is unchanged on GitHub ('git ls-remote'). 8 files are modified, all under aidlc-docs/; no file is untracked, deleted, or renamed; no file of src/ or tests/ is changed, so the checks of 2026-12-15T20:39Z still describe the code (ruff and mypy clean, 564 tests pass, coverage 99%).
+
+2. Files of the commit: aidlc-docs/audit.md, aidlc-docs/aidlc-state.md, aidlc-docs/construction/plans/u3-agent-and-question-service-functional-design-plan.md, the three design documents in aidlc-docs/construction/u3-agent-and-question-service/functional-design/ (business-logic-model.md, business-rules.md, domain-entities.md), and aidlc-docs/inception/application-design/component-methods.md and services.md (the notes of UC-5). Each file is valid UTF-8, ends with a newline, and holds no conflict marker. The design documents pass the validation (88 rules, 89 planned tests, 23 acceptance criteria).
+
+3. Work of other members. audit.md is changed by appending only: the committed file is an exact prefix of the new one (96 entries kept, 7 added). component-methods.md and services.md are changed by appending only (509 and 544 bytes after the unchanged approved text). The other five files were written in the sessions of Xihe Xu for U3 or are the shared state file, whose rows for U0, U1, U2, and U4 are unchanged.
+
+4. Sensitive data. A pattern scan of the 786 added lines found no API key, token, bearer header, private key, password assignment, e-mail address, telephone number, or long encoded string. No .env file, database, Chroma folder, or run log is tracked; .env and data/ are ignored by .gitignore. The values in .env were not read.
+
+5. Approvals. One approval is recorded: the U3 Functional Design, by its owner Xihe Xu, in their own words (2026-12-15T21:39:00Z). Nothing else that is open is recorded as approved: U2 after UC-3 ('waiting for code approval by Chengcheng Chen (not approved yet)'), UC-4, RC-3, RC-1, UC-2, RC-2, and the exception of Question 1 C. find_financial_data.USE_MOST_RECENT_REPORT is False.
+
+Next: the local commit; its hash is recorded in the next entry."
+**Context**: Second local commit on main after the merge commit 1628379; requested by Xihe Xu; no push. No approval of another member is recorded by this entry.
+
+---

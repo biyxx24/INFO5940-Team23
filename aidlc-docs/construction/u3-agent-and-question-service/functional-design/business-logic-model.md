@@ -1,6 +1,6 @@
 # Business Logic Model: U3 Agent and Question Service
 
-The rules named here (BR-U3-n) are in `business-rules.md`, and the types are in `domain-entities.md`. The design is built on U2 as it stands in the working tree after change request UC-3. U2 after UC-3 is not yet approved by its owner (plan Question 1 C).
+The rules named here (BR-U3-n) are in `business-rules.md`, and the types are in `domain-entities.md`. The design is built on U2 as it stands after change request UC-3 (local merge commit 1628379 of 2026-12-15, not pushed). U2 after UC-3 is not yet approved by its owner (plan Question 1 C). Parts changed by the final detail review of 2026-12-15 are marked *Revised in review R1*; Section 16 of the business rules lists the changes. Xihe Xu approved the design on 2026-12-15T21:39:00Z with supplementary requirements (business rules, Section 17).
 
 ## 1. Where U3 Sits
 
@@ -11,108 +11,201 @@ U3 turns one question into events. It uses U0 (domain types, settings, the chat 
 | Module | Content |
 | --- | --- |
 | `agent/prompts.py` | `SYSTEM_PROMPT` (business rules, Section 13.1); `QuestionFacts` and `build_facts`; `render_system_prompt`; `build_retry_message`; `build_format_retry_message`; `render_checked_answer` (Section 14) |
-| `agent/middleware.py` | The five middleware of BR-U3-12, `build_middleware`, `ToolFailure`, `ModelCallFailed` |
-| `agent/factory.py` | `build_agent(model, checkpointer, *, run_limit, system_prompt, tool_lock)` |
+| `agent/middleware.py` | The five middleware of BR-U3-12, `ToolGateState`, `build_middleware`, `ToolFailure`, `ModelCallFailed`, `QuestionStopped` |
+| `agent/factory.py` | `build_agent(model, checkpointer, *, run_limit, system_prompt, tool_lock, gate_state)` |
 | `agent/steps.py` | Step descriptions (business rules, Section 9), `returned_ids`, `blocked_calls`, `token_usage`, and a small step recorder that numbers steps and measures `elapsed_ms` |
 | `agent/conversations.py` | `Conversation`, `ConversationRegistry`, `ConversationBusy` |
 | `agent/run_log.py` | `RunLogWriter`: JSON encoding, redaction, one file per UTC day |
-| `agent/service.py` | `QuestionService`, `QuestionRun`, the error codes and messages |
+| `agent/service.py` | `QuestionService`, `QuestionRun`, `finish` (Section 3.2), the roll-back, the error codes and messages |
 | `agent/live_check.py` | The live check of Question 23, run by hand only |
 
 ## 3. The Flow of `ask(request)`
 
-1. **Check the question.** Strip it. If it is empty or longer than 1,000 characters, yield `ErrorEvent(INVALID_QUESTION)`, write the log line, and stop.
-2. **Open the conversation.** Call `registry.start_question(conversation_id, selection)`, which resolves the conversation by BR-U3-40. If the conversation is already answering, yield `ErrorEvent(CONVERSATION_BUSY)` with the ID that was sent, write the log line, and stop; nothing else changes.
-3. **Prepare the question.**
-   - Make `run_id` and `started_at`, and start the clock.
+Every request goes through the same phases: `created`, `validated`, `admitted`, `running`, and `finalized` (BR-U3-81, BR-U3-82). It can end in any phase, and it always ends through `finish` (Section 3.2).
+
+*Revised in review R1. In the first version, `INVALID_QUESTION` and `CONVERSATION_BUSY` were returned before a run ID and a start time existed, and the conversation was released in a `finally` block that also ran for a request that had never acquired it.*
+
+### 3.1 Steps
+
+1. **Create the run** (phase `created`). The first statement of `ask` makes the `QuestionRun`: `run_id`, `started_at`, and the clock. Nothing has been read or changed yet, so every request has its own run ID and times.
+2. **Check the question** (phase `validated`). Strip it. If it is empty or longer than 1,000 characters, call `finish` with `INVALID_QUESTION`, yield the `ErrorEvent` with the conversation ID that was sent, and stop. No conversation is resolved, made, closed, or deleted (BR-U3-80).
+3. **Open the conversation** (phase `admitted`). Call `registry.start_question(conversation_id, selection, run_id)`. It resolves the conversation by BR-U3-40 and makes this run its holder.
+   - If another run holds the conversation, it raises `ConversationBusy`. Call `finish` with `CONVERSATION_BUSY`, yield the `ErrorEvent` with the ID that was sent, and stop. This request never held the conversation, so it releases nothing, and the running question is not affected.
+   - Otherwise keep the conversation in the run and set `run.acquired`.
+4. **Prepare the question** (phase `running`).
    - Record the IDs of the thread's messages and take a deep copy of the evidence record (for the roll-back of BR-U3-51), together with the lengths of `faults()` and `anomalies()`.
-   - Build `AnswerChecker(selection)` and `QuestionFacts`.
-4. **Attempt 1.**
+   - Build `AnswerChecker(selection)`, `QuestionFacts`, and the `ToolGateState` of the question: limit 10, count 0, no call seen, stop flag off.
+5. **Attempt 1.**
    - Build the agent with `run_limit=10` and the system prompt with "Tool calls you may make now: 10".
    - Stream `{"messages": [HumanMessage(question, id="q-{run_id}")]}` with the run config of BR-U3-5 and an `AgentContext` built from the stores and the conversation's evidence record.
    - Handle each chunk as in Section 4.
-5. **Read the answer.** Take the `structured_response` of the last model update of the attempt (BR-U3-32). Yield the `ANSWER_CHECK` step and run `check(answer, evidence)`.
-6. **Decide (BR-U3-34).**
-   - If the check passed, go to step 8 with `attempt=1`.
-   - If the check failed, or the answer was missing or unreadable, go to step 7.
-7. **Attempt 2.**
+6. **Read the answer.** Take the `structured_response` of the last model update of the attempt (BR-U3-32). Yield the `ANSWER_CHECK` step and run `check(answer, evidence)`.
+7. **Decide (BR-U3-34).**
+   - If the check passed, go to step 9 with `attempt=1`.
+   - If the check failed, or the answer was missing or unreadable, go to step 8.
+8. **Attempt 2.**
    - Yield the `SECOND_ATTEMPT` step, with the wording of its case.
-   - Set `remaining = 10 - executed calls of attempt 1` and build the agent with `run_limit=remaining`.
-   - Stream the retry message of Section 14.1 or 14.2 as `HumanMessage(id="retry-{run_id}")`.
+   - Set `remaining = 10 - gate_state.counted` (BR-U3-70) and build the agent with `run_limit=remaining`. When `remaining` is 0, the agent has no tools from its first model call (BR-U3-9).
+   - Stream the retry message of Section 14.1 or 14.2 of the business rules as `HumanMessage(id="retry-{run_id}")`.
    - Handle chunks as in Section 4, read the answer, yield `ANSWER_CHECK`, and run the check.
    - An unreadable answer here ends the question with `ANSWER_FORMAT_ERROR` (Section 7).
-8. **Build the shown answer.** Call `build_checked_answer(answer, result, evidence, limit_reached, attempt)`.
-9. **Clean the thread** as in Section 8.
-10. **Write the log.** Build the `RunRecord` with `status=answered` and write it.
-11. **Answer.** Yield `AnswerEvent(conversation_id, selection, checked_answer, steps, limit_reached)`.
-12. **Always (finally).** Call `registry.finish_question(conversation)`. If the generator was closed before step 11, roll back first and log `CANCELLED` (BR-U3-52).
+9. **Build the shown answer.** Call `build_checked_answer(answer, result, evidence, limit_reached, attempt)`.
+10. **Clean the thread** as in Section 8.
+11. **Finish.** Call `finish` with the outcome "answered": it writes the log line and releases the conversation.
+12. **Answer.** Yield `AnswerEvent(conversation_id, selection, checked_answer, steps, limit_reached)`.
 
-Every exception in steps 4 to 9 goes to Section 7 instead.
+Every exception in steps 4 to 10 is mapped to an error code (Section 7). `finish` is called with that code, and then the `ErrorEvent` is yielded.
+
+Before it handles a stream event in steps 5 and 8, and before step 9, the service reads `conversation.closed`. When it is set, the question ends with `CONVERSATION_CLOSED` (BR-U3-78).
+
+### 3.2 `finish`: the One End of Every Request
+
+`finish(run, outcome)` is the only code that writes the log line and the only code that releases a conversation. It does nothing when `run.finalized` is set.
+
+| Outcome | What `finish` does, in this order | Event after `finish` |
+| --- | --- | --- |
+| Answered | 1. Build the `RunRecord` with `status=answered`. 2. Write the log line. 3. Release the conversation. 4. Set `finalized` | `AnswerEvent` |
+| Error before admission: `INVALID_QUESTION`, `CONVERSATION_BUSY` | 1. Build the record (BR-U3-85). 2. Write the log line. 3. Set `finalized`. Nothing is rolled back or released, because nothing was held | `ErrorEvent` with the ID that was sent |
+| Error after admission: `MODEL_ERROR`, `ANSWER_FORMAT_ERROR`, `LIBRARY_FAULT`, `TOOL_FAILURE`, `INTERNAL_ERROR`, `CONVERSATION_CLOSED` | 1. Set the stop flag and close the agent stream if it is open. 2. Take the faults and anomalies of the question into the run. 3. Roll back (Section 7). 4. Build the record and write the log line. 5. Release the conversation. 6. Set `finalized` | `ErrorEvent` with the steps so far |
+| Cancelled: the generator is closed before `finalized` | The steps of the error row that fits the phase of the request, with `status=cancelled` and the code `CANCELLED` | None |
+
+What follows from this order:
+
+- **One line for each request.** The log line is written inside `finish`, and `finish` takes effect once. A test counts the lines (UT-Q8).
+- **A finished request is never cancelled.** When the caller closes the generator at the final event or after it, `finish` finds `finalized` set and does nothing. A request that ended with an `ErrorEvent` is therefore never logged a second time as `CANCELLED` (UT-Q10).
+- **The conversation is free when the final event arrives.** The release comes before the final `yield`, so a page that stops reading after the final event leaves no conversation busy.
+- **Only the holder releases.** `finish` calls `registry.finish_question(conversation, run_id)` only when `run.acquired` is set, and the registry releases only when the conversation is held by that `run_id` (BR-U3-84). A request that got `CONVERSATION_BUSY` or `INVALID_QUESTION` cannot release anything (UT-Q9, UT-C11).
+- **The release cannot be skipped.** Inside `finish` the release is in a `finally` block, so a failed roll-back or a failed log write still frees the conversation.
+
+The structure of `ask`, in outline:
+
+```text
+ask(request):
+    run = new QuestionRun               # step 1: run_id, started_at, clock
+    try:
+        outcome = answer(run, request)  # steps 2 to 10; yields StepEvents; every exception becomes an error outcome
+        finish(run, outcome)            # log line; roll-back if needed; release if held
+        yield outcome.final_event       # AnswerEvent or ErrorEvent
+    when the generator is closed:
+        finish(run, cancelled)          # no effect when the run is already finalized
+```
 
 ## 4. Handling the Stream of One Attempt
 
 | Chunk | What the service does |
 | --- | --- |
 | custom `tool_started` | Describe the call (business rules, Section 9) and add a step: `SEARCH`, `READ_SECTION`, `FIGURE_LOOKUP`, or `CALCULATION`. Yield its `StepEvent`. Open a `ToolCallRecord` with `status=ok` |
-| custom `tool_finished` | Fill in the record: returned IDs, duration, status. If the status is `error`, add a `TOOL_ERROR` step with the wording for its code and yield it. Count the call as executed |
+| custom `tool_finished` | Fill in the open record: returned IDs, duration, status. If the status is `error`, add a `TOOL_ERROR` step with the wording for its code and yield it |
+| custom `tool_refused` | The gate did not run a tool (BR-U3-69 to BR-U3-71). For `REPEATED_CALL`: add a `ToolCallRecord` with `status=repeated`, that code, and duration 0. For `UNKNOWN_TOOL`: add one with `status=error` and that code. In both cases add a `TOOL_ERROR` step and yield it. For the limit guard: handle the call as a blocked call (the row of the limit update) and log the anomaly |
 | update of the `model` node | Read the model message and record its token usage. Keep its tool calls, so that blocked calls can be named. If it carries `structured_response`, keep it as the answer of the attempt and keep its JSON text as a draft |
 | update of `ToolCallLimitMiddleware.after_model` | For each tool message with the text of a blocked call: add a `ToolCallRecord` with `status=blocked` and the name and arguments taken from the model message; set `limit_reached`. For the first blocked call of the question, add the `LIMIT_REACHED` step and yield it |
 | update of the `tools` node | Nothing to do; the custom events have already described the call |
+| the stream raises | Close the open `ToolCallRecord`, if there is one, with `status=failed` and the time so far; with `max_concurrency=1` at most one record is open. For an unreadable answer, take the text and the token usage from the model message that `StructuredOutputValidationError` carries. Then go to Section 7 |
 
 The step numbers run on across both attempts (BR-U3-55).
 
+The number of counted calls is not derived from these chunks. The gate keeps it in `ToolGateState.counted` (BR-U3-70), and the service reads it when an attempt has ended.
+
+Before it handles a chunk, the service reads `conversation.closed` (BR-U3-78).
+
 ## 5. Middleware: Order and What Each Call Goes Through
 
-The list is: guard, limit, answer at the limit, context window, tool gate (BR-U3-12).
+The list is: limit, answer at the limit, context window, guard, tool gate (BR-U3-12). *Revised in review R1: the guard is now the innermost of the hooks that wrap a model call.*
 
 **One model call:**
 
-1. `ModelCallGuardMiddleware` (outermost) calls the inner chain and turns a failure into `ModelCallFailed`. A `StructuredOutputValidationError` passes through unchanged.
-2. `AnswerAtLimitMiddleware` reads the run count of `ToolCallLimitMiddleware` from the state. If the run limit is 0, or the count is above the limit, it overrides the request with `tools=[]` (BR-U3-9).
-3. `ContextWindowMiddleware` replaces the tool results older than the previous question in the request (BR-U3-50).
-4. The model is called with the strict answer schema bound.
-5. After the call, `ToolCallLimitMiddleware.after_model` counts the requested calls and blocks those beyond `run_limit`.
+1. `AnswerAtLimitMiddleware` (outermost) reads the run count of `ToolCallLimitMiddleware` from the state. If the run limit is 0, or the count is above the limit, it overrides the request with `tools=[]` (BR-U3-9).
+2. `ContextWindowMiddleware` replaces the tool results older than the previous question in the request (BR-U3-50).
+3. `ModelCallGuardMiddleware` (innermost) calls the model with the strict answer schema bound and turns a failure of that call into `ModelCallFailed`. A `StructuredOutputValidationError` passes through unchanged. An exception raised in step 1 or 2 does not pass through the guard and becomes `INTERNAL_ERROR`.
+4. After the call, `ToolCallLimitMiddleware.after_model` counts the requested calls and blocks those beyond `run_limit`: the first calls of the message are permitted, and the later ones are blocked.
 
-**One tool call** (only calls that were not blocked):
+**One tool call** (only calls that were not blocked). `ToolGateMiddleware` does this while it holds the conversation's lock. With `max_concurrency=1` there is no wait, and the lock is a second guard.
 
-1. `ToolGateMiddleware` waits for the conversation's lock. With `max_concurrency=1` there is no wait, and the lock is a second guard.
-2. It writes `tool_started`.
-3. It runs the tool:
+1. If the stop flag of the question is set, it runs nothing and raises `QuestionStopped`. The flag is set by a cancel, by an error, and when the conversation is closed (BR-U3-78, BR-U3-83).
+2. If `ToolGateState.counted` already equals the limit of the question, the call is neither run nor counted: the limit guard of BR-U3-70 answers it like a blocked call. Otherwise it adds 1 to `counted`.
+3. If the same tool was already called with the same arguments in this question and the result cannot be different, it writes `tool_refused` and returns the `REPEATED_CALL` message (BR-U3-69). The tool is not run. A calculation that returned an error is run again when one of its sources has been added to the evidence since (BR-U3-87); for this the gate reads the evidence record of the run context.
+4. If the tool name does not exist, it writes `tool_refused` and lets LangChain return its error message (BR-U3-71).
+5. Otherwise it writes `tool_started` and runs the tool:
    - A result goes back as it is, with `tool_finished` status `ok`.
    - A `LibraryFault` is raised again.
    - Another `ToolError` becomes the tool message `{code}: {message}` with status `error`, and `tool_finished` status `error`.
    - Arguments that do not fit the tool become LangChain's error tool message, with code `INVALID_ARGUMENTS`.
    - Any other exception becomes `ToolFailure`.
-4. It releases the lock.
+6. It releases the lock.
 
 ## 6. Tool-Budget Management
 
-| Case | Attempt 1 | Attempt 2 | `limit_reached` | Note shown |
-| --- | --- | --- | --- | --- |
-| The answer passes after 4 calls | 4 executed | none | false | none |
-| The check fails after 7 calls | 7 executed | run limit 3; the agent may make 3 more calls | true only if a call is blocked in attempt 2 | as `limit_reached` |
-| The 11th call is requested | 10 executed, 1 blocked; the next model call has no tools and writes the answer | if the check fails: run limit 0, no tools, the answer is written again from the evidence | true | the limit note of U2 |
-| 10 calls used, the agent answers without asking for more, and the check fails | 10 executed | run limit 0, no tools | false | none |
-| One model message asks for 3 calls when 2 remain | 2 executed in order, 1 blocked | as above | true | the limit note |
+"Counted" means that the call passed the limit and reached the tool gate (BR-U3-6). `limit_reached` is true when at least one call of the question was blocked (BR-U3-10, Question 5 B). *Revised in review R1: cases 3 and 5 to 13 were added.*
 
-Over both attempts, at most 10 calls are executed (property test UT-M8). Since the answer is not a tool call, it is never blocked (fact F1 of the plan).
+| No. | Case | Attempt 1 | Attempt 2 | `limit_reached` | Note shown |
+| --- | --- | --- | --- | --- | --- |
+| 1 | The answer passes after 4 calls | 4 counted | none | false | none |
+| 2 | The check fails after 7 calls | 7 counted | run limit 3; the agent may make 3 more calls | true only if a call is blocked in attempt 2 | as `limit_reached` |
+| 3 | One model message asks for 3 calls when all 10 remain | the 3 calls run one after another, in the order written; 3 counted | as case 1 or 2 | false | none |
+| 4 | One model message asks for 3 calls when 2 remain | the first 2 run in order, and the third is blocked; the next model call has no tools and writes the answer | if the check fails: run limit 0 | true | the limit note of U2 |
+| 5 | Exactly 10 calls are used, the agent then answers without asking for more, and the answer passes | 10 counted, none blocked | none | false | none: the agent had finished |
+| 6 | Exactly 10 calls are used, and the agent asks for an 11th | 10 counted, 1 blocked; a `LIMIT_REACHED` step; the next model call has no tools and writes the answer | if the check fails: run limit 0 | true | the limit note |
+| 7 | Exactly 10 calls are used, the agent answers, and the check fails | 10 counted, none blocked | run limit 0: no tools from the first model call; the facts block says "none"; the retry message says that no call is left; the `SECOND_ATTEMPT` step says "from the evidence already found". No tool step can be added. What fails the second check is removed | false | none; the removed items appear as gap lines |
+| 8 | The second attempt has 3 calls left, and one message asks for 5 | 7 counted | the first 3 run in order, and 2 are blocked; a `LIMIT_REACHED` step if it is the first of the question; the next model call has no tools | true | the limit note |
+| 9 | The second attempt has run limit 0, and the model still returns a tool call | 10 counted | the call is blocked by the middleware and never reaches the gate; the next model call again has no tools. A provider cannot return a tool call when no tool is bound, so this occurs only with a scripted model. The recursion guard of BR-U3-5 ends a model that never answers with `INTERNAL_ERROR` | true | the limit note |
+| 10 | The first answer is unreadable after 6 calls | 6 counted | run limit 4; the reason of the second attempt is `invalid_answer` | as case 2 | as `limit_reached` |
+| 11 | A repeated call when 1 call remains | the repeat is refused, and it counts as the 10th call (BR-U3-69) | as case 5, 6, or 7 | false unless a later call is blocked | as `limit_reached` |
+| 12 | Calls are blocked in both attempts | a `LIMIT_REACHED` step for the first blocked call | no second `LIMIT_REACHED` step; the blocked calls are logged | true | the limit note, once |
+| 13 | The two counters disagree (a defect) | the gate does not run a call when `counted` is already 10; the call is logged as `blocked` with the anomaly `limit guard used` | the same | true | the limit note |
+| 14 | A calculation fails because one of its sources is not in the evidence; the agent retrieves that source and asks for the same calculation again | the first calculation, the look-up, and the second calculation each run and count: 3 counted. If the same calculation is asked for again before the source is there, it is refused and counts (BR-U3-87) | the same rule, with the one counter | false | none |
+
+Over both attempts, at most 10 calls are counted and at most 10 tools run (property test UT-M8). The run log gives four numbers for each question: the calls executed, the repeats refused, the calls blocked, and the budget used, which is the first two together (BR-U3-88). Since the answer is not a tool call, it is never blocked (fact F1 of the plan).
 
 ## 7. Error-Handling Flows
 
 | Where | Cause | The user sees | Thread and evidence | Run log |
 | --- | --- | --- | --- | --- |
+| Before admission | The question is empty or too long | `ErrorEvent(INVALID_QUESTION)` | Untouched; no conversation is opened | One line with its own `run_id`; no steps |
+| Before admission | The conversation is held by another run | `ErrorEvent(CONVERSATION_BUSY)` at once | Untouched; the running question goes on | One line with its own `run_id`; `error_code=CONVERSATION_BUSY` |
 | Inside a tool | `ToolError` that the model can correct | A `TOOL_ERROR` step; the agent goes on | Kept | The call with `status=error` and its code |
+| At the tool gate | A repeated call, or a tool name that does not exist | A `TOOL_ERROR` step; the agent goes on | Kept; the exchange of a repeated call is removed when the thread is cleaned | The call with `status=repeated` and the code `REPEATED_CALL`, or with `status=error` and the code `UNKNOWN_TOOL` |
 | Inside a tool | `LibraryFault` | `ErrorEvent(LIBRARY_FAULT)` with the steps so far | Rolled back | The call with `status=failed`; the faults and anomalies of the question; the error |
 | Inside a tool | Any other exception | `ErrorEvent(TOOL_FAILURE)` | Rolled back | The call with `status=failed`, the exception type, and the redacted text |
 | Model call, attempt 1 | Fails after 60-second timeout and 2 retries | `ErrorEvent(MODEL_ERROR)` | Rolled back | The error |
 | Model call, attempt 2 | Fails after its retries | `ErrorEvent(MODEL_ERROR)` | Rolled back | The first draft, its check result, and the error |
 | Answer of attempt 1 | Missing or unreadable | A `SECOND_ATTEMPT` step; attempt 2 runs | Kept | The unreadable text as a draft; its summary in `output_errors` |
 | Answer of attempt 2 | Missing or unreadable | `ErrorEvent(ANSWER_FORMAT_ERROR)` | Rolled back | Both drafts and both summaries |
-| Registry | Conversation already answering | `ErrorEvent(CONVERSATION_BUSY)` at once | Untouched | `error_code=CONVERSATION_BUSY` |
-| Anywhere else | Unexpected exception, including the recursion guard | `ErrorEvent(INTERNAL_ERROR)` | Rolled back | The exception type and its redacted text |
-| Caller | Stops reading the events | Nothing more | Rolled back | `error_code=CANCELLED` |
+| Registry | The conversation is cleared or left while its question runs | `ErrorEvent(CONVERSATION_CLOSED)`; never an answer | Deleted when the holder releases | `status=cancelled`, `error_code=CONVERSATION_CLOSED` |
+| Anywhere else | Unexpected exception, including the recursion guard and a defect in a middleware | `ErrorEvent(INTERNAL_ERROR)` | Rolled back | The exception type and its redacted text |
+| Caller | Stops reading the events before the request is finalized | Nothing more | Rolled back | `status=cancelled`, `error_code=CANCELLED` |
+| Caller | Stops reading at the final event or after it | Nothing more | As the finished request left them | Nothing more; the line of the finished request is the only one |
+| Roll-back | A step of the roll-back raises | The `ErrorEvent` of the failure that started it | The conversation is deleted (BR-U3-79) | `conversation_reset=true` |
 
-**Roll-back (BR-U3-51).** Read the thread's messages. Remove, with `RemoveMessage`, every message whose ID was not there when the question started. Put the evidence copy back into the conversation. This also removes a tool call that was left without a result (fact F8), so the next question starts on a valid thread. The offline probe of 2026-12-15 confirmed that a thread is usable again after such a removal.
+**Roll-back (BR-U3-51, BR-U3-79).** *Revised in review R1 after an offline probe.*
+
+1. Set the stop flag of the question and close the agent stream. Closing waits for a tool that is running. The stop flag keeps the other calls of the same model message from running: in the probe, without the flag, the second call of a batch still ran after the caller had stopped reading.
+2. Write an empty update to the thread: `update_state(config, {"messages": []})`. LangGraph holds a tool result of an unfinished step as a pending write, and its message has no fixed ID yet. This update writes it into the thread. In the probe, a removal by ID without this step failed with "Attempting to delete a message with an ID that doesn't exist".
+3. Read the thread and remove, with `RemoveMessage`, every message whose ID was not there when the question started. This also removes a tool call that was left without a result (fact F8).
+4. Put the evidence copy back into the conversation.
+5. If one of these steps raises, delete the conversation (BR-U3-79). A conversation is never left half rolled back.
+
+The probe of 2026-12-15 ran steps 2 and 3 for a cancel during a batch of two calls and for a failure in the second call of a batch, each for a first and for a later question of a conversation. In all four cases the thread then held exactly the messages it had before the question, and the next question was answered normally. Copying the checkpoint from before the question (`as_node="__copy__"`) gave the same result; it is not used, because it depends on a less documented feature.
+
+### 7.1 What the Next Question Can See
+
+| Event | Thread | Evidence record | Registry | What the next question sees |
+| --- | --- | --- | --- | --- |
+| A question is answered | The question, the executed calls with their results, and the compact checked answer. No draft, no retry message, no blocked or repeated exchange | Kept: every item the tools returned | The same conversation | The earlier turns and their evidence (FR-3.4, FR-8.5) |
+| Change of company | The old thread is deleted, at once or when its running question has stopped | The old record is deleted; the new conversation starts with an empty record | A new conversation ID and thread ID; the old ID is unknown from that moment | Nothing of the old company: no message, no evidence ID, no facts block. An old ID cited in the new conversation fails the check |
+| Change of fiscal years, same company | As above | As above | As above | Nothing of the old selection, also for a year that is in both selections |
+| Change back to an earlier selection | As above | As above | A new conversation again | Nothing (US-2.2 AC5) |
+| `clear` | Deleted | Deleted | The entry is deleted; the ID is unknown | Nothing; the next question is answered on its own (US-3.2 AC3) |
+| Model failure, in attempt 1 or 2 | Rolled back to the state before the question | Replaced by the copy from before the question: items, calculation counter, faults, anomalies, and the lists of different values | Kept and released | The turns before the failed question. No tool result, draft, retry message, or error text of the failed question |
+| `LIBRARY_FAULT` or `TOOL_FAILURE` | Rolled back | Replaced by the copy; the fault is in the run log only | Kept and released | As above. A later question fails only if one of its own calls meets the fault (BR-U3-17) |
+| `ANSWER_FORMAT_ERROR` or `INTERNAL_ERROR` | Rolled back | Replaced by the copy | Kept and released | As above |
+| Cancel by the caller | Rolled back | Replaced by the copy | Kept and released | As above |
+| `INVALID_QUESTION` or `CONVERSATION_BUSY` | Untouched | Untouched | Untouched | The conversation as it was. The refused request exists only in the run log |
+| The roll-back or the cleaning fails | Deleted | Deleted | The entry is deleted | Nothing; a new conversation starts |
+| Restart | Lost | Lost | Lost | Nothing (US-3.2 AC4) |
+
+Some things are made new each time and are therefore never reused: the agent (for each attempt), the system prompt with its facts block (for each attempt, never stored in the thread), the `AnswerChecker` and the `ToolGateState` (for each question), and the answer of an attempt, which is read from the stream and never from the stored state (BR-U3-32).
+
+After a roll-back, a calculation ID of the failed question can be given again. No message of the thread refers to the old one, and each log line stands for itself.
 
 ## 8. Cleaning the Thread After an Answer (Question 13)
 
@@ -130,6 +223,10 @@ Example: one question with a figure look-up, a calculation, and a second attempt
 
 If a model message asked for calls of which some were blocked, the tool messages of the blocked calls are removed. The model message is replaced by a copy under the same ID that holds only the executed calls, so every remaining call still has its result.
 
+A repeated call (BR-U3-69) is treated like a blocked call here: its tool message is removed, and the call is taken out of its model message. Its message says "already made for this question", which would be wrong in a later question.
+
+The cleaning is one update of the thread: the removals and the added answer are written together, so the thread is either cleaned or unchanged. If the update raises, the checked answer is still shown, because it passed the check, and the conversation is closed and deleted at release (BR-U3-79).
+
 ## 9. What the Model Receives in a Long Conversation (Question 14)
 
 In the fourth question of a conversation, the model request holds:
@@ -143,31 +240,39 @@ The thread itself holds everything. The answer check still reads full texts from
 
 ## 10. Conversation Lifecycle
 
-1. **New.** Made by `resolve` when the request has no ID, an unknown ID, or another selection. It has new IDs, an empty evidence record, and an empty thread.
+1. **New.** Made by `start_question` when the request has no ID, an unknown ID, the ID of a closed conversation, or another selection. It has new IDs, an empty evidence record, and an empty thread.
 2. **Idle.** Waits for the next question.
-3. **Answering.** Set by `start_question`. A second question for it gets `CONVERSATION_BUSY`.
-4. **Back to idle.** `finish_question` after an answer or an error. A failed question has been rolled back, so the conversation is as it was before that question.
+3. **Answering.** `start_question` makes the run the holder (`active_run_id`). A second question for the conversation gets `CONVERSATION_BUSY`.
+4. **Back to idle.** The holder calls `finish_question(conversation, run_id)` after an answer or an error. A failed question has been rolled back, so the conversation is as it was before that question. A call with another run ID releases nothing (BR-U3-84).
 5. **Closed.**
-   - `clear`, or a question with another selection, closes it.
+   - `clear`, or a question with another selection, closes it. From that moment its ID is unknown (BR-U3-78).
    - If it is idle, it is deleted at once: the thread with `delete_thread`, the evidence, and the registry entry.
-   - If it is answering, it is deleted at `finish_question`.
+   - If it is answering, its question stops at its next stream event with `CONVERSATION_CLOSED`, and the thread and the evidence are deleted when the holder releases it.
+   - A conversation whose roll-back or cleaning failed is closed in the same way (BR-U3-79).
 6. **No eviction.** No other event deletes a conversation (BR-U3-45, FR-3.4).
 7. **Lost.** A restart loses every conversation; an old ID is then unknown (step 1).
 
 ## 11. Run Log Flow
 
-1. The service builds the `RunRecord` from the `QuestionRun`:
+1. `finish` builds the `RunRecord` from the `QuestionRun` (Section 3.2):
+   - `run_id`, `started_at`, `finished_at`, and the timings, which every request has (BR-U3-81);
    - steps and tool-call records;
    - drafts, check results, and removed items;
    - the final answer;
    - token usage per model call and in total;
-   - counts;
+   - the four counts of BR-U3-88 (`executed_tool_calls`, `repeated_tool_calls`, `blocked_tool_calls`, `budget_used`) and the number of model calls;
    - the faults and anomalies added during the question;
-   - status, error code, and timings.
-2. `RunLogWriter.write` turns it into one JSON object (BR-U3-64) and scrubs every string (BR-U3-63). Under its lock, it appends the object as one line to `runs-{UTC date}.jsonl`.
-3. A failed write is reported through Python logging; the question's events are not affected.
+   - status (`answered`, `error`, or `cancelled`), error code, and `conversation_reset`.
+2. For a request that ended before admission, the record holds the question (cut to 1,000 characters, with its full length), the selection and the conversation ID as they were sent, and no steps or calls (BR-U3-85).
+3. `RunLogWriter.write` turns the record into one JSON object (BR-U3-64) and scrubs every string (BR-U3-63). Under its lock, it appends the object as one line to `runs-{UTC date}.jsonl`.
+4. A failed write is reported through Python logging; the question's events are not affected.
+5. The line is written once for each request, inside `finish`: after the roll-back for a failed request, and before the conversation is released and the final event is yielded (BR-U3-83).
 
-## 12. Worked Example: A Comparison With a Stock Split
+## 12. Worked Examples
+
+The three examples follow the findings of the earlier review on NVIDIA, Pfizer, and Walmart (business rules, Section 16.4).
+
+### 12.1 A Comparison With a Stock Split (NVIDIA)
 
 This is the custom test library of UC-3. NVIDIA, FY2024 and FY2025 are selected, and the question is "How did diluted EPS change?".
 
@@ -182,6 +287,31 @@ This is the custom test library of UC-3. NVIDIA, FY2024 and FY2025 are selected,
    - It lists "the change in diluted EPS" under `not_found`.
    - If a FY2025 passage stated both years on the post-split basis, the agent could instead quote both numbers and calculate, labelled "based on a quoted figure" (BR-U3-27).
 5. The check passes. U2 adds the note about the different values. `USE_MOST_RECENT_REPORT` stays `False`.
+
+### 12.2 A Comparison Across a Restatement (Pfizer)
+
+The custom library follows the values of finding F2.6. Pfizer, FY2023 and FY2024 are selected, and the question is "How much did revenue grow?".
+
+1. The agent searches each year once and looks up `revenue` for both years.
+   - FY2024 returns 63,627 million from the FY2024 report.
+   - FY2023 returns 50,914 million from the FY2023 report, with a `Different value` line: the FY2024 report files 59,553 million for FY2023.
+2. `calculate("percent_change", ...)` returns `NOT_COMPARABLE`. The +24.97% that the two own-report values would give is never produced.
+3. The agent searches the FY2024 report once more for the discussion of revenue.
+   - If a passage states the change itself, the agent gives it as a quoted figure and says that the report states it (BR-U3-75).
+   - If a passage gives both years on one basis, the agent calculates from the two quoted numbers: +6.84%, labelled "based on a quoted figure" (BR-U3-27).
+   - Otherwise it gives the three filed values with their reports and lists `a comparable change in revenue` under `not_found` (BR-U3-74).
+4. In no case does the answer call the step from 50,914 million to 59,553 million growth (BR-U3-77). U2 adds the note about the different values.
+
+### 12.3 Net Sales and Total Revenues (Walmart)
+
+The custom library follows the values of finding F2.1. Walmart, FY2025 is selected, and the question is "What was total revenue?".
+
+1. The agent looks up `revenue` for FY2025. The result is 674,538 million under the filed label of the contract-revenue concept. This is net sales, not total revenues.
+2. If the first answer calls this figure total revenue, the check fails it (`wrong_metric`), and the second attempt starts with the hint of Section 14.1 of the business rules.
+3. The agent names the figure by its filed label and searches the income statement of FY2025 for total revenues.
+   - If a passage states total revenues, the agent gives the number as a quoted figure from that passage (680,985 million in the real filing).
+   - Otherwise it lists `total revenues` under `not_found`.
+4. The figure row shows `Revenue (filed as "...")` with the filed label, written by U2 from the evidence (BR-U2-63).
 
 ## 13. Test Plan
 
@@ -206,6 +336,7 @@ Every test binds `ProviderStrategy(AgentAnswer, strict=True)`, as production doe
 | UT-P3 | `test_prompts.py` | The retry message names each failure with its part, number, topic, reason, hint, and cut text; it gives the evidence IDs grouped, at most 40, the most recent first; and the budget sentence |
 | UT-P4 | `test_prompts.py` | The retry message with no call left; the retry message for an unreadable answer, with its summary cut to 300 characters |
 | UT-P5 | `test_prompts.py` | The compact checked answer: its parts, empty parts left out, only notes and suggestions for another scope, no removed text |
+| UT-P6 | `test_prompts.py` | The fixed prompt holds the rule groups of review R1 and of the approval: reuse of evidence before a call; calls in one message; the count of calls against the budget and the core of the question first; a search for every selected year; the check of the evidence before the answer; no repeated call and the one justified new try; no gap filled without a tool; total revenue and the filed label; a change that the report states; no growth wording across a restated value; naming what is missing; the fixed first suggestion for another company |
 | UT-S1 to UT-S4 | `test_steps.py` | The descriptions of a search, a section, a figure look-up, and each kind of calculation (Section 9 of the business rules) |
 | UT-S5 | `test_steps.py` | The description of every error code, including `INVALID_ARGUMENTS` and an unknown code |
 | UT-S6 | `test_steps.py` | The limit, the three cases of the second attempt, and the two checks |
@@ -217,8 +348,12 @@ Every test binds `ProviderStrategy(AgentAnswer, strict=True)`, as production doe
 | UT-M4 | `test_middleware.py` | Calls of one model message run one at a time, in order |
 | UT-M5 | `test_middleware.py` | Tools are taken away when the limit is 0 and after a blocked call; the strict schema stays bound |
 | UT-M6 | `test_middleware.py` | Older tool results are shortened in the request only; the results of the current and previous questions are sent in full; the state is unchanged |
-| UT-M7 | `test_middleware.py` | The guard turns a model failure into `ModelCallFailed` and lets `StructuredOutputValidationError` through |
-| UT-M8 | `test_middleware.py` | Property (`hypothesis`): for any scripted batches of calls over two attempts, at most 10 calls run, and the limit of the second attempt is 10 minus the calls of the first |
+| UT-M7 | `test_middleware.py` | The guard turns a failure of the model call into `ModelCallFailed` and lets `StructuredOutputValidationError` through. It is the innermost hook: an exception raised by `ContextWindowMiddleware` or `AnswerAtLimitMiddleware` does not become `ModelCallFailed` |
+| UT-M8 | `test_middleware.py` | Property (`hypothesis`): for any scripted batches of calls over two attempts, repeated calls included, at most 10 calls are counted and at most 10 tools run; the limit of the second attempt is 10 minus the calls counted in the first; the limit guard of BR-U3-70 is never used |
+| UT-M9 | `test_middleware.py` | A repeated call is not run: the `REPEATED_CALL` message, one more counted call, an unchanged evidence record, and a `tool_refused` event. Another year or another query is not a repeat, case and white space do not make a call new, and the same call is allowed again in the next question. A calculation that failed because a source was not in the evidence is refused while the source is missing and runs again once it is there (BR-U3-87) |
+| UT-M10 | `test_middleware.py` | A tool name that does not exist gets LangChain's error message, counts, and is reported with `UNKNOWN_TOOL` |
+| UT-M11 | `test_middleware.py` | After the stop flag is set, the gate runs no tool: the second call of a batch does not run |
+| UT-M12 | `test_middleware.py` | The limit guard: a call that reaches the gate when the count equals the limit is not run and is reported as blocked |
 | UT-C1 | `test_conversations.py` | New conversation for no ID or an unknown ID; random IDs; the thread ID differs from the conversation ID |
 | UT-C2 | `test_conversations.py` | The same selection continues the conversation, also with the years in another order |
 | UT-C3 | `test_conversations.py` | Another selection gives a new conversation, and the old thread is deleted |
@@ -228,6 +363,8 @@ Every test binds `ProviderStrategy(AgentAnswer, strict=True)`, as production doe
 | UT-C7 | `test_conversations.py` | A conversation cleared or left while answering is deleted at `finish_question` |
 | UT-C8 | `test_conversations.py` | 25 conversations with different selections never share a thread or an evidence record, and none is deleted except by `clear`, a change of selection, or the registry being made again |
 | UT-C9 | `test_conversations.py` | Property (`hypothesis`): `resolve` never returns a conversation with another selection |
+| UT-C10 | `test_conversations.py` | A conversation closed while answering is unknown at once: a question with its ID gets a new conversation, not `ConversationBusy` and not the old turns |
+| UT-C11 | `test_conversations.py` | `finish_question` with another run ID releases nothing; the holder's call releases; a second call by the holder changes nothing |
 | UT-L1 | `test_run_log.py` | One line per question; the file named by the UTC date of `started_at` |
 | UT-L2 | `test_run_log.py` | Encoding of `Decimal`, dates, enums, dictionaries with number keys, and nested dataclasses; the line reads back with `json.loads` |
 | UT-L3 | `test_run_log.py` | The key, the base URL, the SEC string, and a `Bearer` value are replaced in every string field |
@@ -235,11 +372,17 @@ Every test binds `ProviderStrategy(AgentAnswer, strict=True)`, as production doe
 | UT-L5 | `test_run_log.py` | Two threads writing at once give two whole lines |
 | UT-Q1 | `test_service.py` | The order of events: steps, then exactly one final event; steps numbered from 1 |
 | UT-Q2 | `test_service.py` | After an answer, the thread holds no draft, no retry message, and no blocked exchange, and holds `ans-{run_id}` |
-| UT-Q3 | `test_service.py` | After a failure, the thread and the evidence record are as before the question, including `faults()` |
-| UT-Q4 | `test_service.py` | A generator closed early causes a roll-back and a log line with `CANCELLED` |
+| UT-Q3 | `test_service.py` | After a failure, the thread and the evidence record are as before the question, including `faults()`; also when the failure came in the second call of a batch and a tool result was still pending, and also for the first question of a conversation |
+| UT-Q4 | `test_service.py` | A generator closed early, also during a batch of calls: the other calls of the batch do not run, the question is rolled back, the conversation is released, and there is one log line with `status=cancelled` and `CANCELLED` |
 | UT-Q5 | `test_service.py` | Each failure gets its error code; no event message contains exception text |
 | UT-Q6 | `test_service.py` | An empty or too long question gives `INVALID_QUESTION` |
-| UT-Q7 | `test_service.py` | The run record: counts, `removed_statement_count`, `failures_per_attempt`, the faults and anomalies of the question, status, and error code |
+| UT-Q7 | `test_service.py` | The run record: the four counts of BR-U3-88, with `budget_used` equal to the executed plus the repeated calls and never above 10; `removed_statement_count`, `failures_per_attempt`, the faults and anomalies of the question, status, and error code |
+| UT-Q8 | `test_service.py` | Every request has its own `run_id`, `started_at`, and `finished_at` and writes exactly one log line: answered, each error code, `INVALID_QUESTION`, `CONVERSATION_BUSY`, and cancelled |
+| UT-Q9 | `test_service.py` | `INVALID_QUESTION` touches no conversation, also with another selection or an unknown ID. `CONVERSATION_BUSY` releases nothing: the running question keeps the conversation, and a third question is busy as well |
+| UT-Q10 | `test_service.py` | The order at the end: when the final event is received, the log line is written and the conversation is free. Closing the generator at the final event or after it writes no second line; a request that ended with an `ErrorEvent` is not logged as `CANCELLED` |
+| UT-Q11 | `test_service.py` | A roll-back that fails deletes the conversation and logs `conversation_reset`; the next question with the old ID starts a new conversation. A cleaning that fails still shows the checked answer |
+| UT-Q12 | `test_service.py` | `clear` or a change of selection while a question runs: that question ends with `CONVERSATION_CLOSED`, no `AnswerEvent` is sent, no further tool runs, and the line has `status=cancelled` |
+| UT-Q13 | `test_service.py` | An exception in a middleware other than the guard gives `INTERNAL_ERROR`, not `MODEL_ERROR` |
 
 ### 13.2 Integration Tests (`tests/integration/test_question_service.py`)
 
@@ -263,7 +406,7 @@ These use the real tools, the real check, the sample library, and the recording 
 | IT-14 | What fails the second check is removed and becomes a gap line; there is no third model run; the removed text is in the log only |
 | IT-15 | The `not_found` topics become gap lines |
 | IT-16 | `outside_reports`, for advice, a stock price, and news: the U2 note, no sentence, figure, or quote, and at most three suggestions without numbers |
-| IT-17 | `other_company`: the note names the selected ticker |
+| IT-17 | `other_company`: the note names the selected ticker, and the first suggestion says that the selection can be changed (US-9.1 AC4) |
 | IT-18 | The custom library with a split and a restatement: `NOT_COMPARABLE` reaches the model as a tool message; the answer states both values; the U2 note is shown; `USE_MOST_RECENT_REPORT` is `False` |
 | IT-19 | An empty index with stored text gives `LIBRARY_FAULT`; the conversation is rolled back; the next question is answered without an error |
 | IT-20 | A database error inside a tool gives `TOOL_FAILURE` |
@@ -273,6 +416,14 @@ These use the real tools, the real check, the sample library, and the recording 
 | IT-24 | A second question for a conversation that is answering gets `CONVERSATION_BUSY` (two threads) |
 | IT-25 | No log line holds the test key, the base URL, or the SEC string, even when an exception text holds the key |
 | IT-26 | Every model call is bound with the strict `AgentAnswer` schema, the same strategy as in production |
+| IT-27 | Walmart case (custom library, revenue filed under a contract-revenue label): an answer that calls the figure total revenue fails with `wrong_metric`; the second answer names it by its filed label and lists total revenues under `not_found`, or quotes total revenues from a passage; the figure row shows the filed label |
+| IT-28 | Pfizer case (custom library, revenue restated in the later report): with both years selected, `NOT_COMPARABLE` reaches the model, no percentage across the two reports is shown, both values and the U2 note are shown; with the later year alone, the change is calculated from that report |
+| IT-29 | A change that the report itself states is shown as a quoted figure with its passage; the same number without that citation is removed |
+| IT-30 | Exactly 10 calls: when the answer passes, `limit_reached` is false and no note is shown; when the check fails, attempt 2 has no tools, adds no tool step, and what fails is removed |
+| IT-31 | Attempt 2 with 3 calls left and a message that asks for 5: 3 run in order, 2 are blocked, and there is one `LIMIT_REACHED` step |
+| IT-32 | No reuse after a failure, a clear, or a change of selection: after `MODEL_ERROR` in a question that had already found evidence, the next model input holds no message of that question, the evidence record holds none of its items, and citing one of its IDs fails the check; the same after `clear`; after `LIBRARY_FAULT`, the fault text is in no later model input |
+| IT-33 | A call repeated within one question: one tool run, a `TOOL_ERROR` step with the wording of `REPEATED_CALL`, two counted calls, and the answer still passes. The log shows 1 executed call, 1 repeated call, and a budget of 2 used |
+| IT-34 | A comparison that needs more calls than the budget: the calls beyond 10 are blocked, the answer covers the core of the question, the parts that could not be finished are gap lines, a number that the model worked out itself is removed by the check, and the log shows a budget of 10 used |
 
 ### 13.3 The Scenarios Named in the Request
 
@@ -283,42 +434,46 @@ These use the real tools, the real check, the sample library, and the recording 
 | Follow-up questions and reuse of evidence | IT-6, IT-7, UT-Q2 |
 | A change of company or years | IT-9, IT-10, UT-C3, UT-C4 |
 | Several tool calls in sequence and in one message | IT-1, IT-2, IT-23, UT-M4 |
-| The limit of 10 calls | IT-3, IT-13, UT-M5, UT-M8 |
+| The limit of 10 calls and its edges | IT-3, IT-13, IT-30, IT-31, UT-M5, UT-M8, UT-M12 |
 | The correction in the second attempt | IT-12, IT-14, UT-P3 |
-| Figures that cannot be compared | IT-18 |
+| Figures that cannot be compared: a stock split, a restatement, net sales and total revenues | IT-18, IT-28, IT-27, IT-29 |
 | Missing information and questions outside the reports | IT-15, IT-16, IT-17 |
 | Failures of the model service and of the library | IT-5, IT-19, IT-20, IT-22, UT-Q3 |
 | A structured answer that fails | IT-21 |
-| U3 with the real tools and the real check | IT-1 to IT-26 |
+| U3 with the real tools and the real check | IT-1 to IT-34 |
+| Repeated calls, a justified new try, and a question larger than the budget | IT-33, IT-34, UT-M9, UT-P6 |
+| No reuse of evidence or of error text after a change of selection, a clear, or a failure | IT-32, IT-9, IT-19, UT-C10, UT-Q3, UT-Q12 |
+| One run ID and one log line for every request; release by the holder only; no second line after the end | UT-Q8, UT-Q9, UT-Q10, UT-C11 |
+| Cancel during a batch of calls; a roll-back that fails | UT-Q4, UT-M11, UT-Q11 |
 | The run log | IT-25, UT-L1 to UT-L5, UT-Q7 |
 
 ## 14. Traceability of the 23 Acceptance Criteria
 
 | Acceptance criterion | Business rules | Components | Tests |
 | --- | --- | --- | --- |
-| US-2.2 AC4: a new conversation after a change of selection | BR-U3-40, BR-U3-43, BR-U3-20 | `ConversationRegistry.resolve`, `QuestionService.ask` | UT-C3, IT-9 |
+| US-2.2 AC4: a new conversation after a change of selection | BR-U3-40, BR-U3-43, BR-U3-20, BR-U3-78 | `ConversationRegistry.resolve`, `QuestionService.ask` | UT-C3, UT-C10, IT-9, IT-32 |
 | US-2.2 AC5: changing back also starts a new conversation | BR-U3-40 | `ConversationRegistry` | UT-C4, IT-10 |
-| US-3.1 AC3: searches again; at most 10 steps | BR-U3-4, BR-U3-6, BR-U3-7 | System prompt, `build_agent`, `ToolCallLimitMiddleware` | IT-1, IT-2, UT-M8 |
-| US-3.1 AC4: an answer at the limit, with the note | BR-U3-8, BR-U3-9, BR-U3-10 | `ToolCallLimitMiddleware`, `AnswerAtLimitMiddleware`, `QuestionService`, U2 note | UT-M5, IT-3 |
-| US-3.1 AC5: a problem in a step does not end the answer | BR-U3-14 (BR-U3-15 and BR-U3-16 under RC-3) | `ToolGateMiddleware`, `QuestionService` | UT-M1 to UT-M3, IT-4, IT-19, IT-20 |
-| US-3.1 AC6: a clear error after a model failure, no unchecked answer | BR-U3-37, BR-U3-38, BR-U3-51, BR-U3-57 | `ModelCallGuardMiddleware`, `QuestionService` | UT-M7, IT-5, IT-22 |
+| US-3.1 AC3: searches again; at most 10 steps | BR-U3-4, BR-U3-6, BR-U3-7, BR-U3-69, BR-U3-70, BR-U3-72, BR-U3-87 | System prompt, `build_agent`, `ToolCallLimitMiddleware`, `ToolGateMiddleware` | IT-1, IT-2, IT-33, UT-M8, UT-M9 |
+| US-3.1 AC4: an answer at the limit, with the note | BR-U3-8, BR-U3-9, BR-U3-10, BR-U3-86 | `ToolCallLimitMiddleware`, `AnswerAtLimitMiddleware`, `QuestionService`, U2 note | UT-M5, IT-3, IT-30, IT-31, IT-34 |
+| US-3.1 AC5: a problem in a step does not end the answer | BR-U3-14, BR-U3-69, BR-U3-71 (BR-U3-15 and BR-U3-16 under RC-3) | `ToolGateMiddleware`, `QuestionService` | UT-M1 to UT-M3, UT-M10, IT-4, IT-19, IT-20 |
+| US-3.1 AC6: a clear error after a model failure, no unchecked answer | BR-U3-37, BR-U3-38, BR-U3-51, BR-U3-57, BR-U3-83 | `ModelCallGuardMiddleware`, `QuestionService`, `finish` | UT-M7, UT-Q10, UT-Q13, IT-5, IT-22 |
 | US-3.2 AC1: a follow-up uses the earlier turns | BR-U3-48, BR-U3-49, BR-U3-50 | `QuestionService` (thread cleaning), `ContextWindowMiddleware`, `render_checked_answer` | IT-6, UT-Q2, UT-M6 |
 | US-3.2 AC2: a follow-up cites earlier evidence | BR-U3-43, BR-U3-49 | `Conversation.evidence`, `AnswerChecker` | IT-7 |
 | US-3.2 AC4: conversations are gone after a restart | BR-U3-42 | `ConversationRegistry` (memory only) | IT-8 |
-| US-3.2 AC5: no earlier turns after a change of selection | BR-U3-40 | `ConversationRegistry` | IT-9 |
+| US-3.2 AC5: no earlier turns after a change of selection | BR-U3-40, BR-U3-78 | `ConversationRegistry` | IT-9, IT-32 |
 | US-4.1 AC1: plain words that name the year and what was looked for | BR-U3-56, Section 9 | `agent/steps.py` | UT-S1, UT-S8, IT-1 |
 | US-4.1 AC2: sections, figures, and calculations described the same way | BR-U3-56, Section 9 | `agent/steps.py` | UT-S2 to UT-S4, IT-1 |
 | US-4.1 AC4: steps of the second try in the same list | BR-U3-55, BR-U3-57 | `QuestionService` | IT-12 |
-| US-5.1 AC1: a separate search for each year | System prompt, "How to work" 4; BR-U3-55 | `prompts.py`, `steps.py` | UT-P2, IT-11 |
-| US-8.1 AC5: one more try within the shared limit | BR-U3-34, BR-U3-35, BR-U3-6, BR-U3-7 | `QuestionService`, `build_retry_message` | UT-P3, IT-12, UT-M8 |
-| US-8.1 AC6: at the limit, the second try uses no new steps | BR-U3-7, BR-U3-9 | `AnswerAtLimitMiddleware` | UT-M5, IT-13 |
+| US-5.1 AC1: a separate search for each year | BR-U3-73; system prompt, "How to work" 5; BR-U3-55 | `prompts.py`, `steps.py` | UT-P2, UT-P6, IT-11 |
+| US-8.1 AC5: one more try within the shared limit | BR-U3-34, BR-U3-35, BR-U3-6, BR-U3-7, BR-U3-70 | `QuestionService`, `build_retry_message`, `ToolGateState` | UT-P3, IT-12, IT-31, UT-M8 |
+| US-8.1 AC6: at the limit, the second try uses no new steps | BR-U3-7, BR-U3-9, BR-U3-70 | `AnswerAtLimitMiddleware` | UT-M5, IT-13, IT-30 |
 | US-8.1 AC7: what fails twice is removed; the rest is shown | BR-U3-36 | `QuestionService`, `AnswerChecker.build_checked_answer` | IT-14 |
-| US-8.2 AC1: every unanswered part is listed | BR-U3-30, BR-U3-39 | System prompt, U2 gap lines | IT-15 |
+| US-8.2 AC1: every unanswered part is listed | BR-U3-30, BR-U3-39, BR-U3-74 | System prompt, U2 gap lines | IT-15, IT-27, IT-28 |
 | US-8.2 AC3: removed text only in the log | BR-U3-39, BR-U3-61 | `QuestionService`, `RunLogWriter` | IT-14, UT-L1 |
 | US-9.1 AC1: advice, forecasts, price targets | BR-U3-29 | System prompt, U2 notes | IT-16 |
 | US-9.1 AC2: stock prices, news, other topics | BR-U3-29 | System prompt | IT-16 |
 | US-9.1 AC3: suggested related questions | BR-U3-29 | System prompt, U2 suggestion rules | IT-16 |
-| US-9.1 AC4: a company that is not selected | BR-U3-29 | System prompt, U2 note | IT-17 |
+| US-9.1 AC4: a company that is not selected | BR-U3-29 | System prompt (scope and the fixed first suggestion), U2 note | UT-P6, IT-17 |
 
 ## 15. Integration With the Other Units
 
@@ -327,4 +482,4 @@ These use the real tools, the real check, the sample library, and the recording 
 | U0 | Domain types; `build_chat_model` with a 60-second timeout and 2 retries; `Settings`; the change UC-4 (`StepKind.ANSWER_CHECK` and the new log fields), which needs approval |
 | U1 | `CompanyStore.get_company` and `list_fiscal_years` for the facts block; `FigureStore.line_item_labels()`; the stores and index for `AgentContext` |
 | U2 (after UC-3) | `ALL_TOOLS`, `AgentContext`, `EvidenceRecord` (with `faults()` and `anomalies()`), `AgentAnswer`, `AnswerChecker(selection)`, `build_checked_answer(answer, result, evidence, limit_reached, attempt)`, `ToolError`, `LibraryFault`. U3 changes no U2 file; the roll-back uses a deep copy of the evidence record |
-| U4 | `QuestionService(...)`, `ask`, `clear`, the events, the error codes, and the new step kind (domain-entities Section 4) |
+| U4 | `QuestionService(...)`, `ask`, `clear`, the events, the error codes, and the new step kind (domain-entities Section 4). U4 closes the iterator of `ask` when the page disconnects, so that the question is cancelled and its conversation is released. It shows `CONVERSATION_BUSY` and `CONVERSATION_CLOSED` as messages, not as answers |

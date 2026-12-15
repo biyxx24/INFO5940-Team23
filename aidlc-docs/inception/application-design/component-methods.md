@@ -487,3 +487,5 @@ def main() -> int:
 | `reporttrace` | `reporttrace.launcher:main` |
 | `reporttrace-ingest` | `reporttrace.ingestion.cli:main` |
 | `reporttrace-eval` | `reporttrace.evaluation.cli:main` |
+
+Note (U3 Functional Design, approved 2026-12-15): the signatures of C6, C7, C9, and C10 as built differ from this document. Examples: QuestionService takes a CompanyStore and no AnswerChecker; build_agent uses ProviderStrategy(AgentAnswer, strict=True); build_checked_answer takes the evidence and the attempt. The full list, with the reason for each difference, is in aidlc-docs/construction/u3-agent-and-question-service/functional-design/domain-entities.md, Section 6. The text above is kept as approved.
