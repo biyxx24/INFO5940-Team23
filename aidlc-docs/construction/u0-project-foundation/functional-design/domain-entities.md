@@ -9,7 +9,7 @@ All domain types live in one module, `reporttrace.domain` (C1). Following the an
 | Kind of type | Frozen dataclasses (`@dataclass(frozen=True)`), as decided in Application Design Q2. Exceptions: `StepKind` is an `Enum`, and `QuestionEvent` is a type alias |
 | Money and other values | `decimal.Decimal`, never `float` |
 | Dates | `datetime.date`; times in `RunRecord` are ISO 8601 strings in UTC |
-| Lists | Fields typed `list[...]` as in `component-methods.md`. Code treats them as read-only |
+| Lists | Fields typed `list[...]` as in `component-methods.md`. Code treats them as read-only. Exception: `Selection.fiscal_years` is a tuple (Section 5, change UC-1) |
 | Validation | Only `Selection` validates itself (Question 4, A). The other types are plain records; their producers (the ingestion script, the tools, the check) make them valid |
 | Shared patterns | `domain.py` holds the shared patterns as constants, so that every unit uses the same text: `TICKER_PATTERN = r"^[A-Z]{1,5}$"` and `EVIDENCE_ID_PATTERN = r"^[A-Z]{1,5}-FY\d{4}-[A-Z0-9]{4,8}-\d{4}$"` (FR-1.5). U1 adds `FIGURE_ID_PATTERN` in its own Functional Design |
 
@@ -28,13 +28,13 @@ Filing  1 ---- * Figure        (the filing that reported the value)
 | `FiscalYear` | `ticker: str`, `fiscal_year: int`, `label: str`, `period_end: date` | `label` is the display text, for example "FY2025 (ended Jan 31, 2025)" (FR-1.7, FR-2.2) |
 | `Filing` | `accession_number: str`, `ticker: str`, `fiscal_year: int`, `period_end: date`, `filed_on: date`, `filing_url: str` | `filing_url` is an `https://www.sec.gov/` address |
 | `Passage` | `evidence_id: str`, `ticker: str`, `fiscal_year: int`, `section: str`, `position: int`, `text: str`, `filing_url: str` | `evidence_id` matches `EVIDENCE_ID_PATTERN`; `position` starts at 0 within a section |
-| `Figure` | `figure_id: str`, `ticker: str`, `line_item: str`, `filed_label: str`, `fiscal_year: int`, `period_start: date \| None`, `period_end: date`, `value: Decimal`, `unit: str`, `source_fiscal_year: int`, `filing_url: str` | `source_fiscal_year` names the report that filed the value (FR-6.2); `period_start` is `None` for balance-sheet values |
+| `Figure` | `figure_id: str`, `ticker: str`, `line_item: str`, `filed_label: str`, `fiscal_year: int`, `period_start: date \| None`, `period_end: date`, `value: Decimal`, `unit: str`, `source_fiscal_year: int`, `filing_url: str`, `concept: str \| None = None` | `source_fiscal_year` names the report that filed the value (FR-6.2); `period_start` is `None` for balance-sheet values; `concept` is the us-gaap concept the value was filed under (for example `Revenues` or `RevenueFromContractWithCustomerExcludingAssessedTax`), `None` when the library did not record it |
 
 ## 3. Question Entities (used from U2 on)
 
 | Type | Fields | Invariants |
 | --- | --- | --- |
-| `Selection` | `ticker: str`, `fiscal_years: list[int]`; property `is_comparison: bool` | Validated on creation (Section 5) |
+| `Selection` | `ticker: str`, `fiscal_years: tuple[int, ...]`; property `is_comparison: bool` | Validated on creation (Section 5) |
 | `QuestionRequest` | `question: str`, `selection: Selection`, `conversation_id: str \| None` | The length of the question is checked by the API (NFR-3.3) |
 | `Calculation` | `calculation_id: str`, `operation: str`, `operands: list[Decimal]`, `operand_sources: list[str]`, `result: Decimal`, `formula: str` | `operands` and `operand_sources` have the same length |
 | `StepKind` | Enum: `SEARCH`, `READ_SECTION`, `FIGURE_LOOKUP`, `CALCULATION`, `TOOL_ERROR`, `LIMIT_REACHED`, `SECOND_ATTEMPT` | |
@@ -73,7 +73,7 @@ Filing  1 ---- * Figure        (the filing that reported the value)
 | `fiscal_years` has 1 to 3 values | `ValueError` |
 | No fiscal year appears twice | `ValueError` |
 | Each fiscal year is between 1990 and 2100 | `ValueError` |
-| The years are stored in ascending order, so `Selection("AAPL", [2025, 2023])` equals `Selection("AAPL", [2023, 2025])` | (normalised, not an error) |
+| The years are stored in ascending order as a tuple, so `Selection("AAPL", (2025, 2023))` equals `Selection("AAPL", (2023, 2025))`. Typed code passes a tuple (for example `tuple(request.fiscal_years)` in the API); a list that reaches the constructor at run time is converted, not refused | (normalised, not an error) |
 
 `is_comparison` is true when there are two or three years (FR-2.3). Whether the years exist for the company is not checked here: the API checks it against the library (NFR-3.3).
 
@@ -94,3 +94,12 @@ Filing  1 ---- * Figure        (the filing that reported the value)
 | `backend_host: str` | `BACKEND_HOST` | `127.0.0.1` | No |
 | `backend_port: int` | `BACKEND_PORT` | `8000` | No |
 | `page_port: int` | `PAGE_PORT` | `8501` | No |
+
+## 7. Change UC-1 (2026-12-15)
+
+Requested by Xihe Xu during the members' review of U0 (cross-unit review, `audit.md`). It differs from `component-methods.md` C1 in two places:
+
+| Change | Reason |
+| --- | --- |
+| `Selection.fiscal_years` is `tuple[int, ...]`, not `list[int]` | A list could be changed after the checks of Section 5 (for example by appending a fifth year), which also changed the hash of a selection used as a key. A tuple keeps a checked selection valid |
+| `Figure` gains `concept: str \| None = None`, the last field | `line_item` and `filed_label` do not show which concept a value comes from, so Walmart's net sales and total revenues, or a company that changed concept between reports, look the same. The default `None` keeps U1 unchanged; U1 fills the field only after its own change |

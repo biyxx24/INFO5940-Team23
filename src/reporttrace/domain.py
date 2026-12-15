@@ -72,7 +72,11 @@ class Passage:
 
 @dataclass(frozen=True)
 class Figure:
-    """One filed value; ``source_fiscal_year`` names the report that filed it (FR-6.2)."""
+    """One filed value; ``source_fiscal_year`` names the report that filed it (FR-6.2).
+
+    ``concept`` is the us-gaap concept the value was filed under, for example ``Revenues``;
+    it is ``None`` when the library did not record it.
+    """
 
     figure_id: str
     ticker: str
@@ -85,6 +89,7 @@ class Figure:
     unit: str
     source_fiscal_year: int
     filing_url: str
+    concept: str | None = None
 
 
 # --- Question entities (U2 on) -----------------------------------------------------------
@@ -94,12 +99,13 @@ class Figure:
 class Selection:
     """The user's selection: one company and one to three fiscal years.
 
-    The years are stored in ascending order, so two selections with the same years are equal
-    whatever order the years were given in.
+    The years are stored as a tuple in ascending order, so a checked selection cannot be
+    changed and two selections with the same years are equal whatever order the years were
+    given in. A list of years is accepted and converted.
     """
 
     ticker: str
-    fiscal_years: list[int]
+    fiscal_years: tuple[int, ...]
 
     def __post_init__(self) -> None:
         if not isinstance(self.ticker, str) or not _TICKER_RE.match(self.ticker):
@@ -116,10 +122,7 @@ class Selection:
                 raise ValueError(
                     f"Fiscal year {year} must be between {MIN_FISCAL_YEAR} and {MAX_FISCAL_YEAR}."
                 )
-        object.__setattr__(self, "fiscal_years", sorted(years))
-
-    def __hash__(self) -> int:
-        return hash((self.ticker, tuple(self.fiscal_years)))
+        object.__setattr__(self, "fiscal_years", tuple(sorted(years)))
 
     @property
     def is_comparison(self) -> bool:

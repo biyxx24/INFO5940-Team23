@@ -46,3 +46,20 @@ All checks passed, so no embedding fallback is needed: `EMBEDDING_BACKEND=api` a
 ## Review
 
 U0 is owned by all four members. The other three members still need to review this code (unit-of-work.md Section 3, item 6).
+
+## Change UC-1 (2026-12-15, requested by Xihe Xu during the review)
+
+Plan steps 10 to 14; see `domain-entities.md` Section 7 and `audit.md`.
+
+| Path | Change |
+| --- | --- |
+| `src/reporttrace/domain.py` | `Selection.fiscal_years` is `tuple[int, ...]`; the given years are stored as a sorted tuple, and the hand-written `__hash__` is removed (the dataclass hash is used). `Figure` gains `concept: str \| None = None` as its last field |
+| `tests/unit/test_domain.py` | Tuples in the existing tests; new tests: a list of years is converted, the years cannot be changed after the checks, `Figure.concept` is `None` by default and holds the filed concept |
+
+U1 is not changed: it builds `Figure` with keyword arguments, so its figures have `concept = None` until U1 records the concept in its own change. No code in `src/` creates a `Selection` yet.
+
+Checks run on Xihe Xu's laptop (Windows 11, Python 3.12.10). Smart App Control blocks two compiled files there, so two checks ran in a different way:
+
+- `uv run ruff check .` and `uv run ruff format --check .`: passed
+- `mypy src` (strict, project configuration): passed (21 files). The compiled mypy 2.4.1 of `.venv` is blocked, so the uncompiled mypy 2.4.1 was installed into a temporary folder outside the project and put first on `PYTHONPATH`. `tests/unit/test_domain.py` also passes strict mypy
+- `uv run python -m pytest -p no:hypothesispytest`: 130 passed (126 before the change); `domain.py` coverage 100%. The hypothesis pytest plugin is switched off because its compiled extension is blocked; no test uses hypothesis

@@ -395,3 +395,358 @@ Project: ReportTrace (INFO 5940, Team 23)
 **Context**: CONSTRUCTION - after U1 approval; publishing the user's work.
 
 ---
+## CONSTRUCTION - U0 Review: Cornell API Check on Xihe Xu's Laptop (User Request)
+**Timestamp**: 2026-12-15T06:14:32Z
+**User Input**: "复合API check"
+**AI Response**: "Read as a request to re-check (复核) the Cornell API check as part of the U0 review by the other three members. Found on this laptop (c:\Users\33016\Desktop\INFO5940-Team23, branch main at 10f7905): uv is not installed, there is no usable Python, and .env does not exist. Installing uv, running `uv sync`, and creating .env from .env.example; the user fills in OPENAI_API_KEY and SEC_USER_AGENT before the check runs."
+**Context**: CONSTRUCTION - U0 Code Generation, review by Xihe Xu; Cornell API check.
+
+---
+## CONSTRUCTION - U0 Review: Setup on Xihe Xu's Laptop (Result)
+**Timestamp**: 2026-12-15T06:16:49Z
+**User Input**: "N/A (continuation of the request above)"
+**AI Response**: "Installed uv 0.13.15; `uv sync` created .venv with the existing Python 3.12.10 and installed the 139 locked packages. Created .env from .env.example (confirmed ignored by .gitignore). Finding: Windows Smart App Control on this laptop blocks unsigned files, namely the `pytest.exe` launcher in .venv\Scripts and hypothesis's native extension (loaded only by hypothesis's pytest plugin at the end of the run; no test uses hypothesis). Workaround without changing the project: `uv run python -m pytest -p no:hypothesispytest`; with it, 126 tests pass. The modules the API check needs (langchain, langchain-openai, tiktoken, chromadb) load. Asked the user to fill in OPENAI_API_KEY and SEC_USER_AGENT in .env before the check runs."
+**Context**: CONSTRUCTION - U0 Code Generation, review by Xihe Xu; waiting for the user to fill in .env.
+
+---
+## CONSTRUCTION - U0 Review: .env Saved; Values Moved Out of .env.example
+**Timestamp**: 2026-12-15T06:36:40Z
+**User Input**: "Saved."
+**AI Response**: "Checked which file holds the values, printing only whether each is filled: OPENAI_API_KEY and SEC_USER_AGENT had been saved in .env.example (tracked by git) instead of .env. Nothing had been committed or pushed. git diff showed only those two lines changed. Copied the file to .env (ignored by .gitignore) and restored .env.example with `git checkout -- .env.example`; .env.example now has empty values again and git status no longer lists it. The AI did not read or print the values. An untracked .vscode/settings.json (python.terminal.useEnvFile only) is left uncommitted. Running the Cornell API check: `uv run python -m reporttrace.api_check`."
+**Context**: CONSTRUCTION - U0 Code Generation, review by Xihe Xu; Cornell API check.
+
+---
+## CONSTRUCTION - U0 Review: Cornell API Check on Xihe Xu's Laptop (Result)
+**Timestamp**: 2026-12-15T06:36:56Z
+**User Input**: "N/A (result of the check the user asked for)"
+**AI Response**: "Cornell API check result on Xihe Xu's laptop: [passed] 1a embeddings, API, configured settings (openai.text-embedding-3-large, check_embedding_ctx_length=true, 1.50 s); [passed] 2 tool calling (openai.gpt-4o, 0.57 s); [passed] 3 create_agent + response_format (2.31 s). RESULT: all checks passed, exit code 0, the same result as on Zheng Kang's laptop (2026-12-14T21:28:00Z). The key was not printed. The .env defaults stay (EMBEDDING_BACKEND=api, EMBEDDING_CHECK_CTX_LENGTH=true). Xihe Xu's review of U0 is not yet recorded as an approval."
+**AI Prompt**: "API check 通过了。要把你对 U0 的复核记为批准吗？"
+**Context**: CONSTRUCTION - U0 Code Generation, review by Xihe Xu; Cornell API check passed on a second laptop.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1 by Xihe Xu (Request)
+**Timestamp**: 2026-12-15T06:39:13Z
+**User Input**: "Using AI-DLC v1.0.1, I would like to conduct a formal cross-unit review of U0 (Project Foundation) and U1 (Report Library) as Xihe Xu, a member of Team 23 and the owner of U3 (Agent and Question Service).
+
+Please record this review request and our subsequent discussion in aidlc-docs/audit.md in accordance with the existing AI-DLC logging rules.
+
+Before reviewing the implementation, please read CLAUDE.md, aidlc-state.md, audit.md, the approved Inception documents, and the relevant U0 and U1 Functional Design documents, Code Generation Plans, implementation files and tests.
+
+First, provide an overview of what has been implemented so far, how U0 and U1 work together, and how their outputs and interfaces will support U2 and U3.
+
+From my perspective as the future owner of U3, I would particularly like to review the following concerns:
+
+1. Data integrity and consistency
+
+Are the shared domain models sufficiently robust to prevent invalid company selections, duplicate fiscal years and inconsistent data from entering the downstream agent workflow?
+
+2. Financial data accuracy
+
+The U1 code summary identifies Walmart's FY2025 revenue as $674,538 million. However, Walmart's official FY2026 Form 10-K, page 52, reports the following comparative figures for FY2025:
+
+- Net Sales: $674,538 million
+- Membership and Other Income: $6,447 million
+- Total Revenues: $680,985 million
+
+These figures represent different accounting concepts. Please investigate whether our current XBRL mapping and financial data extraction logic correctly distinguish net sales from total revenues.
+
+If a user explicitly asks for total revenue, could the current implementation incorrectly return net sales? How would this affect financial calculations, evidence verification and the reliability of answers generated by U3?
+
+3. Retrieval and storage consistency
+
+Please evaluate whether SQLite and Chroma remain consistent when financial reports are updated, individual companies are re-ingested, or the embedding model changes.
+
+4. Downstream integration and testing
+
+Please assess whether the existing interfaces and tests provide sufficient confidence for the subsequent development of U2 and U3. Identify any missing edge cases, potential integration risks or discrepancies between the approved design and the actual implementation.
+
+For each finding, please explain:
+
+- The relevant design requirement and implementation.
+- The reasoning behind the existing design decision, where documented.
+- Whether the concern is valid.
+- The potential impact on downstream units.
+- Recommended corrective actions and additional tests.
+
+Please distinguish confirmed defects from potential risks and optional improvements.
+
+At this stage, only update audit.md to record the review and discussion. Do not modify application code, design documents or workflow progress. Do not initiate another Construction stage or approve any unit on my behalf.
+
+If any changes are necessary, propose them for team review before proceeding through the appropriate AI-DLC workflow.
+
+Please explain your findings in Chinese while keeping the formal audit documentation in English.
+
+Present the review section by section and wait for my feedback before proceeding to the next section. Answer by Chinese"
+**AI Response**: "Recorded the review request. The earlier prompt (whether to record Xihe Xu's review of U0 as an approval) was not answered and is superseded by this formal review; no approval is recorded. Scope agreed: read CLAUDE.md, aidlc-state.md, audit.md, the approved Inception documents, the U0 and U1 Functional Design documents, Code Generation Plans, code summaries, implementation files, and tests; present the review in sections (overview, then concerns 1 to 4), waiting for the user's feedback after each; only audit.md is updated; no code, design document, or workflow progress is changed and no unit is approved."
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu (U3 owner); not a workflow stage; aidlc-state.md unchanged.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Part 0, Overview
+**Timestamp**: 2026-12-15T06:41:28Z
+**User Input**: "N/A (continuation of the review request above)"
+**AI Response**: "Read CLAUDE.md, the session-continuity and overconfidence-prevention rules, aidlc-state.md, audit.md, requirements.md, unit-of-work.md, unit-of-work-dependency.md, component-methods.md (C3 to C10), the U0 and U1 Functional Design documents and plans, both code summaries, every module in src/reporttrace, and every test (126 tests: 36 U0, 90 U1). Presented Part 0, the overview: (1) U0 delivers the project setup, all C1 domain types (only Selection validates itself), Settings with SecretStr, agent/models.py as the only model factory, the Cornell API check (passed on Zheng Kang's laptop 2026-12-14 and Xihe Xu's laptop 2026-12-15), and the shared test fakes; (2) U1 delivers ingestion (EdgarClient, TenKParser, PassageSplitter, FigureMapper with 13 line items, IngestionService, reporttrace-ingest) and storage (SQLite with 7 tables, the Chroma collection 'passages', read-only stores, LibraryWriter and IndexWriter for the ingestion script only); the demo library holds 10 companies, 30 reports, 9,886 passages, and 995 figures; (3) data flow: settings -> EDGAR download and cache -> fiscal year from companyfacts -> parse -> split with evidence IDs -> SQLite and Chroma -> figure mapping -> commit per company; (4) interfaces for U2: PassageIndex.search, PassageStore (get, neighbours, list_section, list_section_titles), FigureStore (find, get, line items), build_sample_library and FakePassageIndex; for U3: build_chat_model, Settings, the step, event, and RunRecord types, FakeToolCallingModel, and the stores passed through AgentContext; QuestionService receives no CompanyStore, so it cannot check a selection against the library itself. Noted that data/ (the demo library) is not on this laptop, so checks against real XBRL data in Part 2 need either a local download of the WMT companyfacts file (an SEC request with the user's SEC_USER_AGENT) or the file from Zheng Kang; the user will decide in Part 2. No finding was presented yet."
+**AI Prompt**: "概览是否清楚？可以进入第 1 节（数据完整性与一致性）吗？"
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 0 presented; waiting for the user's feedback before Part 1.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Feedback on Part 0
+**Timestamp**: 2026-12-15T06:44:07Z
+**User Input**: "clear"
+**AI Response**: "Recorded that the overview is clear. Starting Part 1 (data integrity and consistency). Verifying the findings with small read-only experiments on the sample library in the scratchpad; no project file except audit.md is changed."
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 1 started.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Part 1, Data Integrity and Consistency
+**Timestamp**: 2026-12-15T06:45:36Z
+**User Input**: "N/A (continuation after the user's feedback \"clear\")"
+**AI Response**: "Presented Part 1. Evidence: code reading of domain.py, database.py, writers.py, pipeline.py, edgar.py, parser.py, and the stores, plus read-only experiments in the scratchpad (review_part1.py on the sample library; review_part1b.py on a minimal page). Findings:
+- F1.1 Potential risk (medium): Selection is frozen but its fiscal_years list can be changed after validation. Experiment: appending 2025 and 1066 to Selection('AAPL', [2025]).fiscal_years was accepted, the hash changed, and the object no longer equals a fresh Selection('AAPL', [2025]). Design: U0 domain-entities.md Section 1 keeps list fields as in component-methods.md and relies on 'code treats them as read-only'. No current code changes the list, so this is not a defect. Impact on U3: ConversationRegistry.resolve (FR-2.5) and the tools' year check (NFR-3.4) rely on the Selection staying as validated. Proposal: store fiscal_years as tuple[int, ...]; because U0 is still under review by three members, this can be raised as a requested change to U0 before its approval. Tests: the years cannot be changed; hash and equality stay stable.
+- F1.2 Potential risk (medium, design gap at the U3 boundary): Selection checks the format only; whether the company and years exist in the library is checked by the API (NFR-3.3, U0 Functional Design Question 4, A). Experiment: Selection('MSFT', [2019]) is accepted, PassageIndex.search returns [] and FigureStore.find with an unknown line item returns [], with no error. QuestionService (component-methods.md C10) receives no CompanyStore, and the U4 evaluation runner calls QuestionService in-process (application design Q9), bypassing the API. Impact: a selection with no data reaches the agent, uses tool calls, and ends as 'Not found in the reports', which looks like an honest gap and can distort the honest-gaps metric. Proposal: U3 Functional Design decides a library-aware selection check in the service (a C10 signature change through the workflow) or a shared validator used by both the API and the evaluation runner; U2 Functional Design gives unknown years and unknown line items their own ToolError codes. Tests: service and tool tests with a missing year and an unknown line item.
+- F1.3 Potential risk (low to medium): sections with no passages are stored and listed. Experiment: on a minimal page, 'Item 6. [Reserved]' and an 'Item 8' whose first line is 'Note 1' each give a section with 0 paragraphs and 0 passages; replace_sections writes every section, so list_section_titles lists them while list_section returns []. The ingestion summary counts such headings as recognised, so 'all 23 items recognised in every report' does not prove that each item holds text (the first NVDA build showed this: Item 8 was recognised but held no notes). Not confirmed on the real library, which is not on this laptop. Impact on U2 and U3: read_section on such a section returns nothing and spends one of the 10 tool calls. Proposal: store passage counts with the sections or leave empty sections out of the listed sections, and report heading-only items in the summary; U2 read_section returns a clear message. Test: a parser and pipeline test with 'Item 6. [Reserved]'.
+- F1.4 Optional improvement (low): Selection raises TypeError instead of ValueError for some wrong types ([[2025]], 2025), and the string '2025' gives the misleading message 'not 4'. Only internal callers are affected, because the API validates types with Pydantic first.
+- F1.5 Confirmed strengths: duplicate fiscal years are prevented at four levels (Selection rejects duplicates; list_annual_reports keeps one filing per period end; _with_own_fiscal_years falls back to period-end years when two filings would share a year; SQLite UNIQUE(ticker, fiscal_year) with upsert_filing removing another accession of the same year); each company is written in one transaction; values are exact Decimal stored as text; evidence and figure IDs are unique by construction. Small note: the fallback in _with_own_fiscal_years is silent (no log line).
+No confirmed defect in Part 1. Value-level consistency of figures (concept choice) is left to Part 2, and SQLite/Chroma consistency to Part 3. No project file except audit.md was changed."
+**AI Prompt**: "对第 1 节有什么意见？可以进入第 2 节（财务数据准确性）吗？第 2 节需要你决定是否在本机下载 WMT 的 companyfacts 做核对。"
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 1 presented; waiting for the user's feedback before Part 2.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Feedback on Part 1
+**Timestamp**: 2026-12-15T06:47:41Z
+**User Input**: "clear, download WMT companyfacts locally"
+**AI Response**: "Recorded that Part 1 is clear. Starting Part 2 (financial data accuracy). As the user decided, downloading Walmart's EDGAR submissions and companyfacts files (CIK 0000104169) with the project's EdgarClient and the user's SEC_USER_AGENT into a new folder in the session scratchpad (not data/), and replaying the U1 figure mapping on them. The contact string is not printed."
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 2 started.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Part 2, Financial Data Accuracy
+**Timestamp**: 2026-12-15T06:49:17Z
+**User Input**: "N/A (continuation after the user's feedback \"clear, download WMT companyfacts locally\")"
+**AI Response**: "Downloaded Walmart's submissions and companyfacts files (2 SEC requests, project EdgarClient, the user's SEC_USER_AGENT, files kept in the session scratchpad only) and replayed the U1 figure mapping on them (review_part2_wmt.py). Fiscal years found: FY2024 (accn 0000104169-24-000056), FY2025 (0000104169-25-000021), FY2026 (0000104169-26-000055). Findings:
+- F2.1 Confirmed defect (high): the line item 'revenue' stores Walmart's net sales, and total revenues are never stored. line_items.json tries RevenueFromContractWithCustomerExcludingAssessedTax before Revenues, and BR-U1-18 (U1 Functional Design Question 7, A) takes the first concept with a value in each report. In the FY2026 10-K, companyfacts holds both: RevenueFromContractWithCustomerExcludingAssessedTax = 674,538 M for FY2025 (Net Sales) and Revenues = 680,985 M (Total Revenues = 674,538 + 6,447 Membership and Other Income). All 9 stored WMT revenue figures are net sales (FY2022 to FY2026). A user who asks for total revenue gets 674,538 M (shown as $674.5B instead of $681.0B, 0.95% low), and FY2025 growth becomes 4.96% instead of 5.07%. The U1 spot check ('WMT FY2025 revenue 674,538 million ... match') compared against Net Sales, so it did not reveal the issue. The design documents give no reason for the concept order; the answers were chosen by the AI under the standing instruction. Requirements Section 13 already lists the risk 'the agent picks the wrong line item, for example total revenue instead of product revenue'; its mitigation ('show the label of every figure') does not work here because of F2.2.
+- F2.2 Potential risk (medium), amplifies F2.1: filed_label is the companyfacts standard taxonomy label ('Revenue from Contract with Customer, Excluding Assessed Tax'), as BR-U1-22 defines, not the company's own line label ('Net sales', 'Total revenues'), which companyfacts does not contain. The display label of the line item is 'Revenue'. Neither label tells net sales from total revenues, so the figure card (FR-7.4) and a reviewer cannot see the difference without opening the filing.
+- F2.3 Potential risk for U2 and U3 (high impact): the answer check verifies that a number comes from the evidence (FR-8.3), not that its concept matches the question. A net-sales figure given as 'total revenue' passes the check and is shown as verified. Calculations are exact but inherit the concept: growth and margins on the wrong base pass the check.
+- F2.4 Potential risk (unverified for the other nine companies): the same concept order can store a subset of total revenue for other companies (for example companies with membership fees, leasing, or other revenue outside contracts with customers). BR-U1-18 chooses the concept per report, so a company that changed its tagging between years could have different concepts in one line item across years; Question 7 only prevents mixing within one report. For WMT every line item uses one concept in all three reports, and no test covers a concept change or a report that files both revenue concepts (the sample companyfacts has only RevenueFromContractWithCustomerExcludingAssessedTax).
+- F2.5 Confirmed correct for WMT: fiscal years and labels; exact values, equal in every report that filed them; cost_of_revenue = CostOfRevenue (FY2025 511,753 M); operating_income, net_income (NetIncomeLoss, attributable to Walmart), EPS, total assets, total_equity (StockholdersEquity), operating cash flow, and capital expenditure use sensible concepts; gross profit, R&D, and total liabilities are true absences. Net sales is the right base for Walmart's gross profit rate: (674,538 - 511,753) / 674,538 = 24.13%. Membership and Other Income is a company extension, absent from companyfacts; it can only be used as a quoted figure (FR-6.5).
+Proposals for team review (not applied): U1 (approved, owner Zheng Kang) through the workflow: (1) separate line items, for example total_revenue (Revenues first) and net_sales (RevenueFromContractWithCustomerExcludingAssessedTax), with definitions; (2) store the XBRL concept name with each figure (a Figure field change, so also U0, still under review); (3) one concept per company and line item across reports, or report a change; (4) list the chosen concept per line item in the ingestion summary and review revenue for all ten companies; rebuilding needs no new embeddings. U2 Functional Design (Chengcheng Chen): find_financial_data returns the line-item definition, the concept, and the label; the tool description defines each line item. U3 Functional Design (Xihe Xu): the system prompt requires naming the figure as returned and reporting a gap when the asked concept is not available. Evaluation set: add net sales versus total revenues questions for WMT (and COST if confirmed). Tests: a companyfacts sample with both revenue concepts in one report; a concept change across reports; tool output showing the concept."
+**AI Prompt**: "对第 2 节有意见吗？进入第 3 节前，要我用同样方式下载另外 9 家公司的 companyfacts 核对 revenue 口径，还是直接进入第 3 节？"
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 2 presented; waiting for the user's feedback before Part 3.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Feedback on Part 2
+**Timestamp**: 2026-12-15T07:03:18Z
+**User Input**: "clear, download the other 9 companies"
+**AI Response**: "Recorded that Part 2 is clear. As the user decided, downloading the submissions and companyfacts files of AAPL, MSFT, NVDA, AMZN, COST, KO, NKE, TSLA, and PFE (18 SEC requests; CIKs written in the script and checked against the entity name in each companyfacts file) into a new folder in the session scratchpad, and replaying the U1 figure mapping to check the revenue concept of each company and concept changes across reports."
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 2 extended to the other nine companies.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Part 2 Addendum, Other Nine Companies
+**Timestamp**: 2026-12-15T07:05:18Z
+**User Input**: "N/A (continuation of the check the user asked for)"
+**AI Response**: "Downloaded the submissions and companyfacts files of the nine companies (18 SEC requests; every entity name matched its CIK) into the session scratchpad and replayed the U1 figure mapping (review_part2_nine.py). The first run of the AI's script filtered out RevenueFromContractWithCustomerExcludingAssessedTax by mistake (the exclusion word 'Tax'); the filter was fixed and the script re-run from the cached files without new requests. The replay reproduces the demo library: the figure count of every one of the ten companies equals the U1 code summary (review_part2_counts.py, offline). Findings added to Part 2:
+- F2.4 updated (now verified): the meaning of the line item 'revenue' differs between companies. Total revenue for AAPL, MSFT, AMZN, NKE (only RevenueFromContractWithCustomerExcludingAssessedTax is filed), COST and TSLA (both concepts filed with equal values; for COST this includes membership fees), NVDA and KO (Revenues). Net sales only for WMT (F2.1). Mixed for PFE (F2.6).
+- F2.6 Confirmed defect (high): PFE's 'revenue' changes concept between reports. The FY2023 report stores RevenueFromContractWithCustomerExcludingAssessedTax (FY2023: 50,914 M, which excludes 7,582 M of collaborative-arrangement revenue; total Revenues 58,496 M), while the FY2024 and FY2025 reports store Revenues (FY2024: 63,627 M; FY2023 as filed in later reports: 59,553 M). BR-U1-18 chooses the concept per report, and U1 Functional Design Question 7 only prevents mixing within one report. With FR-6.3 (the fiscal year's own report is preferred), a FY2023 and FY2024 comparison gives revenue growth of 24.97% instead of 6.84%, and the answer check passes it.
+- F2.7 Potential risk (high impact, requirements FR-6.3 and D1, for U2 and U3): values that differ between reports. NVIDIA's 10-for-1 stock split: FY2024 diluted EPS is 11.93 in the FY2024 report and 1.19 in the FY2025 and FY2026 reports; FY2025 is 2.94. Under FR-6.3, a FY2024 and FY2025 comparison gives -75.36% instead of +147.06%. U1 stores both values correctly (BR-U1-21), so this is not a U1 defect; the rule that chooses between them (requirements Question 6, to be implemented in U2 lookup_figures) is the risk. TSLA capital expenditure also differs slightly between reports (FY2023: 8,898 M and 8,899 M; FY2024: 11,339 M and 11,342 M), which the rounding rule FR-6.6 hides.
+- F2.5 extended: no other line item changes concept between reports in any of the ten companies.
+Proposals added for team review (not applied): (a) U1: a total_revenue line item (Revenues, then RevenueFromContractWithCustomerExcludingAssessedTax, then SalesRevenueNet) and a separate net_sales or contract-revenue line item; because COST's FY2026 report files no Revenues, a strict one-concept rule is not always possible, so the ingestion should compare values of overlapping years when the concept changes between reports and list every change and difference in the summary (this check would flag PFE); (b) requirements FR-6.3 and D1 (through the workflow, before U2 Functional Design starts): in a comparison, take every year from one report, the most recent selected report that contains them, and say when a value differs between reports; (c) U2 and U3 as in Part 2; (d) evaluation questions: PFE FY2023 to FY2024 revenue growth, NVDA FY2024 to FY2025 EPS, WMT total revenues; (e) tests: a concept change between reports with different overlapping values; a split-adjusted EPS case in the U2 lookup tests."
+**AI Prompt**: "对第 2 节（含 9 家公司的补充）有意见吗？可以进入第 3 节（检索与存储一致性）吗？"
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 2 complete; waiting for the user's feedback before Part 3.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Feedback on Part 2
+**Timestamp**: 2026-12-15T07:08:13Z
+**User Input**: "Clear. Go to section 3."
+**AI Response**: "Recorded that Part 2, with the addendum on the nine companies, is clear. Starting Part 3 (retrieval and storage consistency). Running read-only experiments on sample libraries built in a new folder in the session scratchpad: a company that fails after some vectors were written, an embedding failure half way through a filing, an embedding model change followed by a run for other tickers, and a stale companyfacts file after a new report."
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 3 started.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Part 3, Retrieval and Storage Consistency
+**Timestamp**: 2026-12-15T07:09:42Z
+**User Input**: "N/A (continuation after the user's feedback \"Clear. Go to section 3.\")"
+**AI Response**: "Presented Part 3. Evidence: code reading of pipeline.py, vectors.py, writers.py, cli.py, edgar.py, and the integration tests, plus four offline experiments on sample libraries in the session scratchpad (review_part3.py; SEC replaced by httpx.MockTransport, fake embeddings). Findings:
+- F3.1 Confirmed defect (high): after an embedding model change, a run that does not re-ingest every company empties the whole index but rebuilds only the companies it ingests. Experiment E3: AAPL built, then EMBEDDING_BACKEND changed and a run for MSFT only (which failed): AAPL FY2025 has 9 passages in SQLite and 0 vectors, library_info.embedding_model already names the new model, and LibraryInfoStore.matches_embedding_model returns True, so the D10 and NFR-7.4 health check would report the library as consistent. Cause: IngestionService.ingest calls IndexWriter.reset() and records the new model name before any company is rebuilt (BR-U1-28 says 'emptied and rebuilt' but the rebuild covers only the tickers of that run, or only the companies that succeed). The same state follows a full run in which a company fails after the reset, or a run stopped half way. The existing test re-ingests the same ticker, so it does not show this.
+- F3.2 Confirmed defect (medium, not documented): an embedding failure part way through a filing leaves that fiscal year without vectors. Experiment E2: the FY2024 page changed and the first embedding call failed: SQLite was rolled back to its 7 passages, but Chroma has 0 for FY2024, because IndexWriter.replace_filing deletes the old vectors before it embeds the new ones (BR-U1-27). The year stays selectable and returns no search results until the next successful run. Realistic with the unknown Cornell quota (NFR-2).
+- F3.3 Confirmed, documented limitation (medium): a company that fails after some filings were re-embedded leaves Chroma with new text and SQLite with old text under the same evidence ID. Experiment E1: 1 of 7 FY2024 passages differed; the next successful run repaired it (embedded 0, all 7 equal). Documented under Known Limits in the U1 code summary. Impact: PassageIndex.search builds a Passage from Chroma alone (U1 domain-entities Section 5), while read_section, neighbours, and the U4 evidence card read SQLite, so a quote that passes the U2 answer check may not appear on the evidence card.
+- F3.4 Confirmed (low to medium): the refresh advice in the U1 code summary ('delete data/raw/{ticker}/submissions.json to see newer filings') is incomplete. Experiment E4: with a companyfacts file that predates the newest 10-K, the new report gets passages (16) but no figures (all 10 figures come from the older report). Both submissions.json and companyfacts.json must be refreshed together. The summary does list the missing line items, so the state is visible.
+- F3.5 Potential risks (low): (a) nothing stops the ingestion script from running while the app runs; the read-only SQLite connection sees new commits at once while the backend's Chroma client may not; (b) evidence IDs are positional, so after a rebuild that changes the text the same ID can name different text; run logs (FR-10.1) keep the old IDs; the evaluation set uses expected sections, not IDs, so it is not affected.
+- F3.6 Optional improvement (low): the index is identified by the model name only (embedding_model_name); the same name served by another endpoint (NFR-7.5) would not be detected.
+- F3.7 Confirmed strengths: replace_filing compares IDs and texts, so a successful run is idempotent and repairs F3.3 without new embeddings (NFR-2.1, also confirmed on real data in U1); retain_years and delete_company remove dropped years from both stores; search always filters on ticker and fiscal year; the backend opens SQLite read-only.
+Proposals for team review (not applied): U1 through the workflow: (1) after a model change, refuse a run that does not include every company in the library (or extend it automatically), and record the new model name only after every company has been rebuilt; or store the model name in each vector's metadata and compare it in replace_filing; (2) embed the new passages before deleting the old vectors (compute the vectors first, then replace), so that a failure leaves the old vectors; (3) treat SQLite as the source of truth: update Chroma only after the SQLite commit, record any filing whose index update failed in library_info, and add a verify mode that compares IDs and texts per filing; (4) add a refresh option that downloads submissions and companyfacts together, and correct the Known Limits text; (5) state that the app must be stopped while the ingestion runs. U2 Functional Design: search_report re-reads each found passage from PassageStore by evidence ID and drops or reports any mismatch, so the text that is checked and the text on the evidence card are the same. U3 Functional Design: the question service (and the evaluation runner) checks the embedding model and the index coverage of the selected years before answering, and returns an ErrorEvent instead of 'Not found in the reports'; this needs a per-company, per-year vector count from U1. U4: the health check reports index coverage, not only the model name. Tests: E1 to E4 as offline integration tests."
+**AI Prompt**: "对第 3 节有意见吗？可以进入第 4 节（下游集成与测试）吗？"
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 3 presented; waiting for the user's feedback before Part 4.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Feedback on Part 3
+**Timestamp**: 2026-12-15T07:12:27Z
+**User Input**: "Clear section 4."
+**AI Response**: "Recorded that Part 3 is clear. Starting Part 4 (downstream integration and testing): comparing component-methods.md C3 and C4 with the implementation, checking the shared test fakes against the agent pattern U3 will use, and checking the commands on this laptop."
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 4 started.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Part 4, Downstream Integration and Testing
+**Timestamp**: 2026-12-15T07:14:26Z
+**User Input**: "N/A (continuation after the user's feedback \"Clear section 4.\")"
+**AI Response**: "Presented Part 4. Evidence: component-methods.md C3 and C4 compared with the implementation; review_part4.py (offline; ChatOpenAI built but never called); the console commands on this laptop; the sample files; sqlite3.threadsafety. Findings:
+- F4.1 Potential risk (high for U3; behaviour confirmed): production and tests take different structured-output paths in create_agent. With response_format given as a plain schema, create_agent chooses the strategy from the model: ChatOpenAI with 'openai.gpt-4o' (no model profile; matched by name) uses ProviderStrategy (native JSON output), while FakeToolCallingModel uses ToolStrategy, where the structured answer is a tool call ('CheckAnswer' appeared among the thread's tool calls). The fake cannot follow the production path: a final message with JSON text gave structured_response None. The Cornell API check (BR-U0-18) passed on ProviderStrategy with a two-field schema only. Impact on U3: (1) ToolCallLimitMiddleware may count the structured-answer step in tests but not in production (FR-3.3, FR-3.5, FR-8.6, NFR-2.3; the open question in U3's notes for Functional Design); (2) the strict JSON-schema rules of native output (for example a dict field such as ComparisonRow.cells: dict[int, ...]) are met only in production, so U2's AgentAnswer could pass every test and fail on the first real call; (3) U3 integration tests with the fake would not test the production path. Proposal: U3 Functional Design (with U2) passes an explicit strategy, ToolStrategy(AgentAnswer) or ProviderStrategy(AgentAnswer), so tests and production follow one path (if ProviderStrategy, the fake is extended through a U0 change); once U2 fixes AgentAnswer, run a Cornell API check with the real schema and the chosen strategy before U3 Code Generation. Tests: the configured strategy; strict-schema compatibility of AgentAnswer if ProviderStrategy is chosen.
+- F4.2 Potential risk (medium): the shared sample library (one company, AAPL; two adjacent years, FY2024 and FY2025) cannot support U2 and U3 integration tests of: three-year and non-adjacent comparisons (FR-2.3, FR-5), a second company (FR-9.2), sections without text (F1.3), two revenue concepts and a concept change (F2.1, F2.6), a large difference between reports such as a stock split (F2.7), and the failure cases of Part 3. The sample submissions file already lists a FY2023 10-K and a 10-K/A, but no FY2023 page is served. A small restatement exists (net income FY2024: 93,700 M and 93,736 M), which serves FR-6.3 basics. Proposal: extend the shared fakes through the workflow (a FY2023 page, a second invented company, companyfacts cases), or let U2 Functional Design add its own fixtures.
+- F4.3 Environment risk on this laptop (medium for the U3 owner; confirmed): Windows Smart App Control blocked the pytest.exe launcher and hypothesis's native extension. NFR-6.8 requires hypothesis tests in U2 and NFR-6.10 requires 'uv run pytest' before each commit; here only 'uv run python -m pytest -p no:hypothesispytest' works, and any test module that imports hypothesis will fail. 'uv run reporttrace-ingest --help' works; 'python -m reporttrace.ingestion.cli' prints nothing because cli.py has no __main__ block, so there is no fallback if a launcher is blocked. Proposal for a team decision: pin a hypothesis version without the native extension (a U0 dependency change through the workflow) or run the suite in WSL or on another laptop; Smart App Control should not be switched off because it cannot be switched on again without reinstalling Windows. Optional: add a __main__ block to cli.py.
+- F4.4 Confirmed discrepancies between the approved documents and the implementation (low): (a) U1 business-logic-model.md Section 2 still says 'per item keep the longest occurrence' and mentions notes in Item 8 only, while BR-U1-11 and BR-U1-12 were changed during Code Generation; (b) component-methods.md C3 and C4 were not updated for the U1 changes listed in the U1 code summary; the read interfaces used by U2 and U3 are unchanged or only added to, so U2 and U3 should cite the U1 code summary; (c) NVIDIA's notes are labelled 'Item 15, Note N' (BR-U1-12) while FR-1.6, FR-11.6, and D8 speak of 'Item 8, Note N'; evaluation questions and read_section must accept the Item 15 label; (d) the embedding model is text-embedding-3-large (U0 Functional Design Question 1, A) while tech-env.md and requirements NFR-7.3 name text-embedding-3-small; (e) process: unit-of-work.md Section 4 says each unit is approved before the next starts, and U0's done-when criteria require the team's review of the API check, yet U1 was built and approved while U0 still waits for three members' review (aidlc-state.md).
+- F4.5 Potential risk (medium): PassageIndex.search returns passages without a relevance score, and Chroma always returns top_k passages when the year has any. 'Not found in the reports' (FR-9.3) and the honest-gaps metric therefore depend only on the model's judgement. Proposal: U1 adds an optional score or distance to the search result (an interface addition through the workflow); U2 and U3 decide whether to use a threshold.
+- F4.6 Confirmed strengths: the read interfaces match component-methods.md; every U1 interface change is additive and documented; the U0 types that U3 needs (Step, events, RunRecord, TokenUsage, ToolCallRecord) exist; FakeToolCallingModel runs create_agent with a tool and a structured answer end to end (ToolStrategy); the sample library is built by the real ingestion; the read-only SQLite connection may be shared across threads (sqlite3.threadsafety = 3, serialized; SQLite 3.49.1); tests use no network; coverage 98%; the API check passed on two laptops.
+Overall answer to concern 4: the U1 read interfaces are sufficient to start U2 Functional Design, provided U2 decides F1.3, F2, F3.3, and its fixtures; for U3 the current fakes and checks do not yet give enough confidence, mainly because of F4.1 and the missing library and index checks (F1.2, F3.1, F3.2), which should be settled before or in U3 Functional Design."
+**AI Prompt**: "对第 4 节有意见吗？四个部分已全部完成。需要我整理一份汇总，按单元和 workflow 途径列出所有变更提案、供团队评审吗？（只写入 audit.md，不改任何其他文件）"
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; Part 4 presented; all four concerns reviewed; waiting for the user's feedback.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Feedback on Part 4 and Request for a Project-Wide Analysis and Optimisation Plan
+**Timestamp**: 2026-12-15T07:49:58Z
+**User Input**: "结合刚才四个部分的 Review，我希望你再从整个项目的角度进行一次综合性的检查和优化分析。
+
+因为 U0 和 U1 是整个项目的基础，后续 U2、U3 和 U4 的开发都会依赖这两个单元，所以我希望我们能够尽可能在现在就发现并解决潜在的问题，避免后续开发过程中因为底层数据、接口或者设计上的问题导致大规模返工。
+
+请结合目前的 requirements、application design、unit-of-work、CLAUDE.md、audit.md，以及 U0 和 U1 已经完成的设计和代码，充分考虑 U2、U3 和 U4 未来需要实现的功能，对刚才四个部分的发现进行关联分析。
+
+尤其是以下几个方面：
+
+第一，数据完整性和一致性。
+
+请检查目前 U0 定义的数据结构和 U1 存储的数据，是否能够完整支持后续 U2 的工具调用、U3 的 Agent 推理和多轮对话，以及 U4 的前端展示和评测。提前考虑无效输入、数据缺失、空章节、年份选择以及数据被意外修改等情况。
+
+第二，财务数据的准确性。
+
+我认为这是我们项目非常重要的一部分。请重点考虑 Walmart、Pfizer 和 NVIDIA 在之前 Review 中发现的问题，包括不同财务指标的口径、跨年度数据的可比性、财务报表重述、拆股以及 XBRL concept 的变化。
+
+从 U1 数据提取开始，一直考虑到 U2 的财务查询和计算工具、U3 的答案生成和验证，以及 U4 的证据展示和评测，确保整个过程中财务数据的含义始终保持一致。
+
+同时考虑用户提出不同类型的财务问题时，系统能否正确理解用户需要的指标，避免出现数字本身正确但实际回答错误的情况。
+
+第三，检索和存储的一致性。
+
+请重点检查 SQLite 和 Chroma 在数据更新、embedding 模型切换、API 调用失败以及程序意外中断等情况下的一致性。
+
+确保后续 U2 检索到的内容、U3 用于生成和验证答案的证据，以及 U4 最终展示给用户的原始证据能够保持一致。
+
+同时需要区分真正的信息缺失和系统本身的数据异常，避免将技术问题错误地解释为财报中没有相关信息。
+
+第四，下游集成和测试。
+
+请提前检查 U0 和 U1 目前提供的接口、数据结构、测试环境和共享测试数据，是否足以支持 U2、U3 和 U4 的开发。
+
+尤其关注 structured output、AgentAnswer schema、tool calling、工具调用次数限制、错误处理、答案验证、证据引用以及真实 API 和测试环境之间的兼容性。
+
+我还希望你将这四个部分联系起来进行分析，模拟一个真实用户从选择公司和年份、提出问题、检索财报、查询财务数据、进行计算、生成答案、验证答案，直到最终查看证据和评测结果的完整过程。
+
+通过这个完整流程检查每一个单元之间的衔接是否合理，是否存在目前没有发现的接口缺失、数据不一致、逻辑冲突或者其他潜在风险。
+
+对于尚未实现的 U2、U3 和 U4，请根据现有设计进行提前分析，并明确区分已经确认的问题和预测性的风险。
+
+最后，请帮我整理一份统一的优化方案，包括：
+
+1. 目前 U0 和 U1 必须优先解决的问题。
+2. 为了支持 U2、U3 和 U4，建议提前完善的数据结构和接口。
+3. 可以由 U2、U3 或 U4 在后续开发中自行解决的问题。
+4. 每个优化建议对其他单元的影响和依赖关系。
+5. 必要的 regression tests 和 end-to-end integration tests。
+6. 哪些问题必须在后续单元开始前解决，哪些可以暂时保留。
+7. 根据项目剩余时间和最终评分要求，给出合理的修改优先级和执行顺序。
+
+请尽量在保证系统准确性、可靠性和可扩展性的同时，避免不必要的复杂设计和大规模重构。优先从问题产生的源头解决，减少后续单元重复处理相同问题的情况。
+
+严格遵循现有的 AI-DLC workflow，对于涉及已批准单元或 requirements 的修改，请明确指出需要经过的变更流程。
+
+目前先完成这次综合性的提前检查和优化方案整理，不要直接修改代码、批准单元或者推进 workflow。
+
+按照项目现有规范，将我的 Review 意见、判断依据以及对应的优化建议正式记录到 audit.md 中，并保留之前的所有审查记录。
+
+最后用中文向我展示整理后的结果，让我批准 然后直接修改每一步"
+**AI Response**: "Recorded the request. Part 4 received no objection. The earlier prompt (whether to compile a list of change proposals) is answered by this request. Starting the project-wide analysis: reading the remaining design for U2 to U4 (application-design.md, services.md, component-methods.md C11 to C14, tech-env.md, the story map), then tracing one question from the selection to the evaluation, relating the findings of Parts 1 to 4, and writing one optimisation plan. No code, design document, or workflow progress is changed, and no unit is approved; only audit.md is appended."
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; project-wide analysis started; not a workflow stage.
+
+---
+## CONSTRUCTION - Cross-Unit Review of U0 and U1: Part 5, Project-Wide Analysis and Unified Optimisation Plan (Proposal)
+**Timestamp**: 2026-12-15T07:53:39Z
+**User Input**: "N/A (answer to the request recorded in the previous entry)"
+**AI Response**: "Read, in addition to Parts 0 to 4: application-design.md Sections 5 to 8, services.md (S1 with its failure table), component-methods.md C11 to C14, and the agent rules of tech-env.md. Ran three further offline experiments in the session scratchpad (review_part5_limit.py, review_part5_fix_sim.py; cached SEC files, fake model, no network). No project file except audit.md was changed.
+
+A. One question traced from the selection to the evaluation (example: WMT, FY2025 and FY2026, 'How did total revenue and gross margin change?'). Status: C = confirmed by code, data, or experiment; P = predicted from the design of a unit not yet built.
+1. Selection (U4 panel, API, Selection): the API checks the company and years (NFR-3.3). C: services.md says an invalid selection is 'not reached: the API rejects it', but S1 is also started by the evaluation runner (C13), and neither QuestionService nor EvaluationRunner receives a CompanyStore (F1.2). C: a year can be listed although its vectors are missing (F3.1, F3.2). C: Selection can be changed after validation (F1.1).
+2. Conversation and context (U3): P: the prompt needs the fiscal-year labels with end dates ('FY2025 (ended Jan 31, 2025)') to avoid calendar-year confusion, but the service has no CompanyStore to read them.
+3. search_report and read_section (U2): C: search builds passages from Chroma alone (F3.3); C: no relevance score (F4.5); C: sections without text are listed (F1.3). P: read_section on a long section (Item 1A, Item 7) can return tens of thousands of tokens, and the thread keeps tool results for follow-ups (FR-8.5), so context and token use grow; list_section returns a list, so U2 can cap it without a U1 change.
+4. find_financial_data (U2 on FigureStore): C: 'revenue' is net sales for WMT (F2.1) and changes concept for PFE (F2.6); C: labels do not tell the concepts apart (F2.2); C: FR-6.3 picks values that are not comparable after a split or restatement (F2.7). P (logic conflict in the requirements): FR-2.4 and NFR-3.4 say a tool accepts only selected years, while FR-6.2 allows an earlier-year figure printed in a selected report; U2 needs one rule per tool.
+5. calculate (U2): P: the model retypes the operands (component-methods: operands as strings plus operand_sources); the tool should read the values from the cited figure IDs in the evidence record instead. P: growth between values of different concepts or reports is exact but meaningless unless step 4 is fixed at the source.
+6. Structured answer (U3): C (experiment): with a plain schema, create_agent uses ProviderStrategy for 'openai.gpt-4o' and ToolStrategy for the fake (F4.1). C (new experiment): under ToolStrategy the answer step is counted by ToolCallLimitMiddleware and leaves a 'Tool call limit exceeded' error message beside the successful answer when the limit is reached, even with run_limit=0; with exit_behavior='end' no structured answer is returned at the limit, which breaks FR-3.5. C (new experiment): with an explicit ProviderStrategy the existing fake works unchanged (final message as JSON text), the answer step is not counted, run_limit=0 returns the answer cleanly (services.md step 6), and a call over the limit gets an error message before the answer. C: application-design.md Section 8 note 1 asks to test response_format=AgentAnswer through the Cornell API; the U0 check used a two-field schema because AgentAnswer does not exist yet.
+7. Answer check (U2): C: the check proves where a number comes from, not what it means (F2.3). P: if the Figures table takes its label from the model, a net-sales figure can be labelled 'Total revenue'; labels, values, units, fiscal year, and source report should be taken by code from the stored figure.
+8. Evidence cards (U4): C: the card reads SQLite while the checked quote came from Chroma (F3.3). C: the figure card shows the taxonomy label only (F2.2).
+9. Run log and evaluation (U3, U4): P: system faults (missing index, year not in the library) end as 'Not found in the reports' and count as honest gaps (F1.2, F3.1, F3.2). C: NVIDIA's notes are 'Item 15, Note N' (F4.4c). P: expected figures written from the 10-K need the same value rule as the tool. P: four members building four libraries costs four times the embeddings and can give different libraries for one evaluation.
+
+B. How the findings connect. One pattern explains the three worst cases: a correct number from the evidence, an exact calculation, a passed check, and a wrong meaning (WMT net sales as total revenue; PFE +24.97% instead of +6.84%; NVDA -75.36% instead of +147.06%). The meaning is lost at two points only: the concept choice in U1 (line_items.json, BR-U1-18) and the value rule in the requirements (FR-6.3, D1). Fixed there, U2, U3, and U4 need no special cases. The second pattern is that a system fault looks like a gap in the reports; it has one cheap detection point in U2 (a selected year that has passages in SQLite but none in the index is a fault, not 'not found') and one in U3 (selection checked against the library).
+
+C. The proposed source fixes, simulated on the cached files of all ten companies (in memory only). (1) Concept order of 'revenue' with Revenues first: every company's revenue is its total revenue (WMT FY2025 680,985 M); PFE uses Revenues in all three reports; the only remaining differences between reports are PFE's restatement of FY2022 and FY2023 (58,496 M to 59,553 M). A second item holding only RevenueFromContractWithCustomerExcludingAssessedTax differs from the total for WMT (net sales) and PFE only. (2) Value rule 'the most recent selected report that contains the fiscal year': NVDA FY2024 to FY2025 diluted EPS 1.19 to 2.94 = +147.06% (today -75.36%); PFE FY2023 to FY2024 59,553 M to 63,627 M = +6.84%; WMT, TSLA, and AAPL comparisons unchanged.
+
+D. Unified optimisation plan (proposal; nothing applied).
+D1. Must be solved in U0 and U1 before U2 starts:
+- RC-1 Requirements change (approved Inception document; workflow-changes.md Section 4: impact assessment, explicit confirmation, update of requirements.md with a change note, audit entry; impact: only U2 Functional Design, not started, so no rework). FR-6.3 and D1: when a figure was filed more than once, use the value from the most recent selected report that contains it, name that report, and say when selected reports hold different values. Clarify FR-2.4 and NFR-3.4 against FR-6.2: search_report and read_section accept selected years only; find_financial_data may return an earlier year printed in a selected report. This reverses the answer to requirements Question 6, so the team must agree.
+- UC-1 U0 change (U0 is still under review: 'Request Changes' on U0, update of U0 domain-entities.md, code, tests, code summary, then the members' approval). Figure gains concept: str (the XBRL concept name); Selection.fiscal_years becomes tuple[int, ...]. No change to the fakes or to api_check is needed.
+- UC-2 U1 change (approved unit: modification through the workflow, with updated business-rules.md, domain-entities.md, business-logic-model.md, new checkbox steps in the U1 code-generation plan, code, tests, code summary, and re-approval by the owner Zheng Kang). (a) line_items.json: 'revenue' means total revenue (Revenues first, label 'Total revenue'); a new item for revenue from contracts with customers (net sales); (b) FigureMapper and the figures table store the concept; (c) the ingestion summary lists every concept change between reports and every fiscal-year value that differs between reports (no behaviour change, a warning only); (d) documents: correct the stale Section 2 of business-logic-model.md, the refresh advice (delete submissions.json and companyfacts.json together), the notes for U2, and the operating rules of D6; (e) rebuild the figures of the demo library (cached files, no new embeddings) and repeat the spot checks, now including WMT total revenue, PFE, and NVDA.
+D2. Data structures and interfaces to complete early: Figure.concept and the precise line-item labels (UC-1, UC-2); Selection as a tuple (UC-1). Everything else can use what exists: index coverage can be detected with PassageIndex.search plus PassageStore.list_sections; fiscal-year labels come from CompanyStore.list_fiscal_years.
+D3. To be solved inside later units (no U0 or U1 change):
+- U2 Functional Design: lookup_figures implements RC-1; tool output shows the line item, concept, fiscal year, source report, and a note when reports differ; unknown line item and year not in the library get their own ToolError codes; a selected year with text in SQLite and no search result is reported as an index fault; search_report re-reads each passage from PassageStore by evidence ID; read_section caps its output and reports sections without text; calculate reads operand values from the cited IDs; the Figures table is built by code from the stored figure; AgentAnswer avoids fields that strict JSON output rejects (for example a dict keyed by year); U2 adds the fixtures it needs.
+- U3 Functional Design: response_format=ProviderStrategy(AgentAnswer) given explicitly, exit_behavior='continue'; QuestionService receives a CompanyStore (a C10 signature change recorded in U3's design) to check the selection and to put the fiscal-year labels into the prompt; a selection or index fault gives an ErrorEvent, never 'Not found in the reports'; the prompt requires naming a figure by its returned label; one Cornell API check with the real AgentAnswer schema before U3 code is built on it (application-design.md Section 8 note 1).
+- U4 Functional Design: the API and the evaluation runner use the same selection check; the health check reports index coverage; the figure card shows the concept and the source report; expected sections accept 'Item 15, Note N'; the evaluation set includes the cases of D5 and counts errors apart from honest gaps.
+D4. Effects and dependencies: RC-1 must precede U2 Functional Design. UC-1 must precede UC-2 (the concept field), and both precede U2 Code Generation. UC-2 changes the figures of every member's library, so one rebuilt library should be shared (the data folder) instead of four builds. The U3 decisions depend on U2's AgentAnswer. U4's evaluation depends on RC-1 for its expected figures. No proposal changes a read interface that exists today; all are additions.
+D5. Tests. Regression tests with UC-1 and UC-2: a report that files both revenue concepts (total and contract revenue stored apart); a concept change between reports (warning); a value that differs between reports, as after a split (both stored, warning); the concept is stored and read back; Selection cannot be changed. U2: the RC-1 rule on a split-like and a restated case; a passage whose index text differs from SQLite; a section without text; an unknown line item; a year without vectors. U3: the ProviderStrategy path with the fake; exactly 10 tool calls; a second attempt with limit 0; a selection outside the library; a model failure. End-to-end in Build and Test against the real library: WMT FY2025 total revenue 680,985 M and net sales 674,538 M; PFE FY2023 to FY2024 revenue growth +6.84%; NVDA FY2024 to FY2025 diluted EPS +147.06%; one unanswerable question; one quote whose evidence card shows the quoted words.
+D6. May stay for now, as documented limits with operating rules: the index fixes F3.1 and F3.2 at the source (rules: always run the full ticker list, do not change the embedding settings after the build, run again after any failed run, stop the app while ingesting), F3.4 as a text correction only, F3.5, F3.6, F1.4, F4.5 (relevance score), the missing __main__ block of cli.py, the component-methods.md and tech-env.md wording (F4.4 b and d), and a larger shared sample library. If time remains after U4, F3.2 (embed before deleting) and F3.1 (record the model name only after a full rebuild) are the first to fix.
+D7. Priority and order, given that the product is due on 2026-12-16 and U2, U3, U4, Build and Test, the demo video, and the presentation are still open: (1) RC-1; (2) UC-1; (3) UC-2 with its tests and the figure rebuild; (4) record the U0 review result and collect the approvals of U0 and of the U1 change; (5) decide how tests that import hypothesis are run on this laptop, where Smart App Control still blocks its native extension; then U2, U3, U4 as planned, with the D3 points in their Functional Designs. Finishing every unit comes before any item of D6. The live step display (FR-4.3) stays the first feature to cut."
+**AI Prompt**: "你批准这份优化方案吗？批准后我按 RC-1、UC-1、UC-2 的顺序，通过 AI-DLC workflow 逐步修改（每一步先记录再执行）。"
+**Context**: CONSTRUCTION - cross-unit review of U0 and U1 by Xihe Xu; project-wide analysis and optimisation plan presented as a proposal; waiting for the user's approval; aidlc-state.md unchanged.
+
+---
+## CONSTRUCTION - Cross-Unit Review: User Decision on the Optimisation Plan
+**Timestamp**: 2026-12-15T08:02:57Z
+**User Input**: "把UC-1 U0变更那个直接改掉，然后就只改这一个。"
+**AI Response**: "Understood as: apply UC-1 (the U0 change) now, and only UC-1. RC-1 (requirements change) and UC-2 (U1 change) are not approved and are not applied; they stay proposals. UC-1 is handled as a change request on U0, whose Code Generation still waits for the members' review."
+**Context**: CONSTRUCTION - cross-unit review by Xihe Xu; the user approves UC-1 only (the model was switched to Claude Opus 5.5 with /model before this message).
+
+---
+
+## Change Request - U0 Project foundation (Functional Design and Code Generation)
+**Timestamp**: 2026-12-15T08:02:57Z
+**Request**: UC-1 of the optimisation plan (Part 5 of the cross-unit review): (1) `Selection.fiscal_years` becomes `tuple[int, ...]`, so a validated selection cannot be changed afterwards (finding F1.1); (2) `Figure` gains a `concept` field that names the us-gaap concept the value was filed under, so that later units can tell, for example, Walmart net sales from total revenues (findings F2.1, F2.2, F2.6).
+**Current State**: U0 Functional Design approved 2026-12-14T19:10:00Z; U0 Code Generation generated on 2026-12-14 and waiting for the review of the other three members (this change is Xihe Xu's 'Request Changes' on it). U1 approved 2026-12-14T22:10:00Z. U2 to U4 not started.
+**Impact Assessment**: Low impact; modify, not restart (workflow-changes.md decision tree: completed stage, low impact). (1) Selection: no code in `src/` creates a Selection yet and U1 does not use it; only `tests/unit/test_domain.py` changes. A list given at creation is still accepted and converted, so later callers (U4 API, evaluation runner) are not constrained. (2) Figure.concept is added last with the default `None`; U1 builds Figure with keyword arguments (`ingestion/figures.py`, `storage/figures.py`, `tests/unit/storage/test_stores.py`), so U1 code, tests, and the demo library stay valid without change. Limit: the field stays `None` for every stored figure until U1 records it (UC-2, not approved). No change to `component-methods.md` (Inception): the deviation is recorded in U0 `domain-entities.md`, as was done for TokenUsage and ToolCallRecord. No change to the fakes or to api_check.
+**User Confirmation**: "把UC-1 U0变更那个直接改掉，然后就只改这一个。"
+**Action Taken**: In progress: add the change steps to the U0 Code Generation plan, update domain-entities.md, change `src/reporttrace/domain.py` and `tests/unit/test_domain.py`, run ruff, mypy, and pytest, update the U0 code summary and aidlc-state.md.
+**Artifacts Affected**: `aidlc-docs/construction/plans/u0-project-foundation-code-generation-plan.md`, `aidlc-docs/construction/u0-project-foundation/functional-design/domain-entities.md`, `src/reporttrace/domain.py`, `tests/unit/test_domain.py`, `aidlc-docs/construction/u0-project-foundation/code/code-summary.md`, `aidlc-docs/aidlc-state.md`
+
+---
+## Code Generation - U0 Project foundation: Change Request UC-1 Applied
+**Timestamp**: 2026-12-15T08:07:34Z
+**User Input**: "N/A (continuation of the change request above)"
+**AI Response**: "Applied UC-1 through U0 plan steps 10 to 14 (all marked [x]). Modified: `src/reporttrace/domain.py` (Selection.fiscal_years is tuple[int, ...] stored sorted, the hand-written __hash__ removed in favour of the dataclass hash; Figure gains `concept: str | None = None` as its last field), `tests/unit/test_domain.py` (tuples in the existing tests; four new tests: a list of years is converted, the years cannot be changed after the checks, Figure.concept defaults to None, Figure.concept holds the filed concept), `domain-entities.md` (Sections 1, 2, 3, 5; new Section 7 recording the change and the deviation from component-methods.md C1), the U0 code-generation plan, the U0 code summary, and the U0 row of aidlc-state.md. Not changed: U1 code, tests, and documents; requirements.md; component-methods.md; the fakes; api_check. RC-1 and UC-2 remain proposals.
+Typing contract decided while applying: the declared type is tuple[int, ...], so typed callers pass a tuple (U4 converts the request list with tuple(...)); a list that reaches the constructor at run time is still converted, not refused. The first run of strict mypy on the test file showed that passing lists would be a type error; the tests were changed to tuples, and list input is tested on purpose with `# type: ignore[arg-type]`.
+Checks on Xihe Xu's laptop: ruff check and ruff format --check passed; strict mypy on src passed (21 files) and on tests/unit/test_domain.py passed; pytest 130 passed (126 before), domain.py coverage 100%, including the U1 ingestion integration test, which confirms U1 is unaffected. Environment notes: Smart App Control blocks the mypyc-compiled mypy 2.4.1 in .venv, so the uncompiled mypy 2.4.1 was installed into a temporary scratch folder (outside the project, no change to .venv or uv.lock) and put first on PYTHONPATH; pytest ran with the hypothesis plugin switched off (no test uses hypothesis).
+Limit: Figure.concept is None for every figure until U1 records it (UC-2, not approved). Nothing was committed."
+**AI Prompt**: "Code Generation Complete - U0 Project foundation (change request UC-1). Request Changes, or Continue to Next Stage (records Xihe Xu's review of U0 as approved; the reviews of the other three members are still needed; the next stage of the workflow is U2 Functional Design)?"
+**Context**: CONSTRUCTION - U0 Code Generation, change request UC-1 applied; waiting for Xihe Xu's choice; U0 still needs the other members' review.
+
+---
+## Code Generation - U0 Project foundation: Review Decision by Xihe Xu
+**Timestamp**: 2026-12-15T08:16:08Z
+**User Input**: "continue"
+**AI Response**: "Recorded as 'Continue to Next Stage' on the U0 completion message: Xihe Xu's review of U0 (including change request UC-1) is approved. U0 still waits for the review of Chengcheng Chen and Jiayi Luo (U0 is owned by all four members; Zheng Kang generated it). Proceeding to the next stage of the workflow: U2 Evidence, Functional Design (owner Chengcheng Chen), starting with Step 1 (unit context) and Step 2 to 4 (plan with questions). No U2 answer is chosen on the owner's behalf."
+**Context**: CONSTRUCTION - U0 reviewed and approved by Xihe Xu (1 of 3 remaining reviews); next stage U2 Functional Design.
+
+---
+## Functional Design - U2 Evidence: Plan and Questions
+**Timestamp**: 2026-12-15T08:19:24Z
+**User Input**: "N/A (continuation after 'continue')"
+**AI Response**: "Step 1 done: read unit-of-work.md (U2), unit-of-work-story-map.md (22 acceptance criteria), component-methods.md (C5, C6, C8), requirements.md (FR-2.4, FR-5.1, FR-6.x, FR-8.x, D1, D2, D4, NFR-2.2, NFR-3.4, NFR-3.6, NFR-6.4, NFR-6.8), application-design.md Section 8, tech-env.md, the U1 code summary (notes for U2), and the storage read methods. Steps 2 to 4 done: created aidlc-docs/construction/plans/u2-evidence-functional-design-plan.md with 18 questions in seven parts (all tools; search_report and read_section; find_financial_data; calculate; the answer schema; the answer check; tests). Each question marks one option as recommended, and the review findings that concern U2 are placed as questions: index fault detection and SQLite re-read (F3.1 to F3.3), empty sections (F1.3), read_section size (NFR-2), the years find_financial_data accepts (FR-2.4 against FR-6.2), the value rule (FR-6.3 and D1 against the proposed RC-1), labels filled by code (F2.2, F2.3), operand checking, a strict-schema-safe AgentAnswer (F4.1), quote and number matching, the gap line, hypothesis on blocked laptops (F4.3), and test data for two concepts, restatements, and splits (F4.2). No answer was filled in: U2 is owned by Chengcheng Chen, and the answers come from Chengcheng Chen or from another member with Chengcheng Chen's agreement."
+**AI Prompt**: "Please fill in every [Answer]: tag in aidlc-docs/construction/plans/u2-evidence-functional-design-plan.md (or forward it to Chengcheng Chen), then say when it is done."
+**Context**: CONSTRUCTION - U2 Functional Design started (Step 5: waiting for answers). U0 waits for the review of Chengcheng Chen and Jiayi Luo. RC-1 and UC-2 remain proposals; Question 8 option B depends on RC-1.
+
+---
+## CONSTRUCTION - Status Question
+**Timestamp**: 2026-12-15T08:24:40Z
+**User Input**: "So now the U0 and U1 parts are finished, and here we start the U2 design, right?"
+**AI Response**: "Mostly yes, with one difference. U1 is finished in the workflow (approved by Zheng Kang 2026-12-14T22:10:00Z); the review's U1 proposals (UC-2 revenue concept and concept column, RC-1 value rule) are not applied and stay as known issues unless the team approves them. U0 code is finished (including UC-1), but the stage is not fully closed: Xihe Xu approved it, and the reviews of Chengcheng Chen and Jiayi Luo are still pending. U2 Functional Design has started: the plan with 18 questions is written and waits for answers (owner Chengcheng Chen)."
+**Context**: CONSTRUCTION - status clarification; no change to the workflow state.
+
+---

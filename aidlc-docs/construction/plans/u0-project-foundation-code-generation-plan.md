@@ -18,3 +18,13 @@ This plan is the single source of truth for the Code Generation of U0. It follow
 - [x] Step 7: Unit tests: `tests/unit/test_domain.py`, `tests/unit/test_settings.py`, `tests/unit/agent/test_models.py`, `tests/unit/test_fakes.py`, `tests/unit/test_api_check.py`
 - [x] Step 8: Run `uv sync`, `uv run ruff check .`, `uv run mypy src`, `uv run pytest`
 - [x] Step 9: Code summary in `aidlc-docs/construction/u0-project-foundation/code/code-summary.md`
+
+## Change Request UC-1 (2026-12-15, Xihe Xu)
+
+Requested during the members' review of U0 (cross-unit review, findings F1.1, F2.1, F2.2, F2.6; see `audit.md`). Only U0 changes; U1 is not changed.
+
+- [x] Step 10: `domain-entities.md`: `Selection.fiscal_years` is `tuple[int, ...]`; `Figure` gains `concept: str | None = None`
+- [x] Step 11: `src/reporttrace/domain.py`: the two changes; `Selection` converts the given years to a sorted tuple and uses the generated hash
+- [x] Step 12: `tests/unit/test_domain.py`: the years are a tuple and cannot be changed; a list is still accepted; `Figure.concept` defaults to `None` and can be set
+- [x] Step 13: Run `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy src`, `uv run python -m pytest`
+- [x] Step 14: Code summary: record the change and the checks

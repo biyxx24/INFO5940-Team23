@@ -4,7 +4,7 @@
 - **Project Name**: ReportTrace
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-20T04:59:57Z
-- **Current Stage**: CONSTRUCTION - U1 approved 2026-12-14T22:10:00Z; next U2 Functional Design
+- **Current Stage**: CONSTRUCTION - U2 Functional Design in progress (waiting for answers)
 - **Requirements Depth**: Comprehensive
 
 ## Workspace State
@@ -60,9 +60,9 @@ Per-unit progress (construction order U0, U1, U2, U3, U4):
 
 | Unit | Functional Design | Code Generation |
 | --- | --- | --- |
-| U0 Project foundation | Approved 2026-12-14T19:10:00Z | Generated 2026-12-14; passed under the standing instruction; Cornell API check passed 2026-12-14; review by the other three members pending |
+| U0 Project foundation | Approved 2026-12-14T19:10:00Z; changed 2026-12-15 by change request UC-1 (`domain-entities.md` Section 7) | Generated 2026-12-14; passed under the standing instruction; Cornell API check passed 2026-12-14 (repeated by Xihe Xu 2026-12-15); change request UC-1 applied 2026-12-15 (plan steps 10 to 14); reviewed and approved by Xihe Xu 2026-12-15T08:16:00Z; review by Chengcheng Chen and Jiayi Luo pending |
 | U1 Report library | Approved 2026-12-14T22:10:00Z (answers chosen by the AI under the standing instruction) | Approved 2026-12-14T22:10:00Z; demo library built and reviewed (10 companies, 30 reports, none replaced) |
-| U2 Evidence | Not started | Not started |
+| U2 Evidence | In progress: plan with 18 questions created 2026-12-15, waiting for the answers of Chengcheng Chen | Not started |
 | U3 Agent and question service | Not started | Not started |
 | U4 API, web page, launcher, and evaluation | Not started | Not started |
 
@@ -71,6 +71,6 @@ Per-unit progress (construction order U0, U1, U2, U3, U4):
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U1 Report library complete
-- **Next Stage**: Functional Design - U2 Evidence (Chengcheng Chen)
-- **Status**: U1 approved by Zheng Kang. U0 code waits for the review of the other three members. U2 Functional Design (Chengcheng Chen) can start
+- **Current Stage**: Functional Design - U2 Evidence (in progress: questions open)
+- **Next Stage**: Code Generation - U2 Evidence, after the U2 Functional Design is approved
+- **Status**: U1 approved by Zheng Kang. U0 changed by UC-1 and approved by Xihe Xu; it waits for the review of Chengcheng Chen and Jiayi Luo. U2 Functional Design plan created; its 18 questions wait for the answers of Chengcheng Chen
