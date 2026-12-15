@@ -253,3 +253,145 @@ Project: ReportTrace (INFO 5940, Team 23)
 **Context**: Units Generation APPROVED. INCEPTION PHASE complete. Workflow paused before CONSTRUCTION at the user's request.
 
 ---
+
+## CONSTRUCTION - Workflow Resumed (User Request)
+**Timestamp**: 2026-12-14T17:58:00Z
+**User Input**: "直接帮我把我的部分做好，我需要用Claude code？"
+**AI Response**: "Read the request from Zheng Kang (owner of U1 Report library) as a request to resume the paused workflow and build U1. Explained that U1 depends on U0 Project foundation, which is not started (all branches are at the same commit, 2026-11-22). Asked how to handle U0 and whether to follow the AI-DLC workflow with approvals recorded in audit.md."
+**Context**: Workflow resumed after the pause before CONSTRUCTION. Session runs in Claude (claude.ai) with the repository cloned in the cloud workspace, on branch `Zheng`.
+
+---
+
+## CONSTRUCTION - Workflow Resumed (Answers on Approach)
+**Timestamp**: 2026-12-14T18:00:00Z
+**User Input**: "Question 'U0 dependency': U0是谁在做？ / Question 'workflow': 按 AI-DLC 走，在这里批准 (Recommended)"
+**AI Response**: "Answered that U0 is owned by all four members together (unit-of-work.md, FU1) and that nobody has started it. Proposed that this session drafts U0 for the team to review, followed by U1. Recorded the choice to follow AI-DLC with approvals given in this chat."
+**Context**: Approach for CONSTRUCTION agreed: follow AI-DLC stage by stage, approvals given by Zheng Kang in this chat.
+
+---
+
+## CONSTRUCTION - Functional Design U0 (Start)
+**Timestamp**: 2026-12-14T18:05:00Z
+**User Input**: "直接把cornell给的地址用上即可，先不要PR到github上就没事。做吧"
+**AI Response**: "Started Functional Design for U0 Project foundation (Steps 1 to 4 of construction/functional-design.md). Read unit-of-work.md, unit-of-work-story-map.md, component-methods.md, requirements.md, and tech-env.md. Looked for the Cornell API address in the course workbooks on the user's laptop: the address is read from the Codespace environment and is not written in the notebooks; the notebooks use the model names `openai.gpt-4o` and `openai.text-embedding-3-large`. Created `aidlc-docs/construction/plans/u0-project-foundation-functional-design-plan.md` with 7 questions (model names, base URL, scope of domain types, Selection validation, how the API check is started, embedding fallbacks in the check, sample 10-K page). Nothing is pushed to GitHub, as the user asked."
+**Context**: CONSTRUCTION - Functional Design U0, Step 5 gate (Await User Answers).
+
+---
+
+## CONSTRUCTION - Functional Design U0 (Answers and Artifacts)
+**Timestamp**: 2026-12-14T18:07:00Z
+**User Input**: "全部A"
+**AI Response**: "Recorded A for all 7 questions in `u0-project-foundation-functional-design-plan.md`. Analysis: no vague answers. One open value: Question 2 (A) needs the Cornell base URL, which the user has not yet supplied; it is a value, not a design decision, so `.env.example` keeps `OPENAI_BASE_URL` empty until the user supplies it, before Code Generation of U0 is approved. Generated `aidlc-docs/construction/u0-project-foundation/functional-design/`: `domain-entities.md` (all C1 types; added `TokenUsage` and `ToolCallRecord` for RunRecord; Selection validation; Settings fields with defaults `openai.gpt-4o` and `openai.text-embedding-3-large`), `business-rules.md` (BR-U0-1 to BR-U0-29: settings, models, the Cornell API check, project setup, test fakes), `business-logic-model.md` (settings loading, model building with the local embedding adapter, the three-check API check with embedding fallbacks, test fakes, traceability). No frontend-components.md (U0 has no UI). Presented the Functional Design completion message."
+**Context**: CONSTRUCTION - Functional Design U0, Step 8 gate (Wait for Explicit Approval).
+
+---
+
+## CONSTRUCTION - Functional Design U0 (Base URL Supplied)
+**Timestamp**: 2026-12-14T18:10:00Z
+**User Input**: "[Screenshot of the course's 'Cornell AI Gateway API Key' page. The API key shown on it is deliberately not recorded here. Base URL: https://api.ai.it.cornell.edu. Reference: https://confluence.cornell.edu/spaces/citai/pages/541787315/AI+API+Gateway]"
+**AI Response**: "Recorded the base URL as the answer to Question 2 and in BR-U0-6 (`.env.example` value). Did not store the API key anywhere. Advised the user that the key was shown in the chat and that, per the course's instructions, course staff can revoke it and issue a new one. Functional Design of U0 still waits for explicit approval."
+**Context**: CONSTRUCTION - Functional Design U0, Step 8 gate (Wait for Explicit Approval).
+
+---
+## CONSTRUCTION - Session Resumed (Local Workspace)
+**Timestamp**: 2026-12-14T19:00:00Z
+**User Input**: "看看Zheng负责的内容，并帮我完成。"
+**AI Response**: "Resumed the project from aidlc-state.md in the local workspace `D:\Fall 2026\INFO5940\INFO5940-Team23` (not a git repository). Loaded unit-of-work.md, the U0 Functional Design plan and its three artifacts. Found that Zheng Kang owns U1 Report library (C3 storage, C4 ingestion; F1, D7, D10, NFR-2.1, NFR-3.7, NFR-4.3, NFR-7.4; US-7.1 AC5). U1 depends on U0 Project foundation, whose Functional Design artifacts are generated and waiting for explicit approval (Step 8 gate). Corrected aidlc-state.md, which still said 'questions open'. Noted that `uv` is not installed on this laptop (Python 3.13 found; the project needs 3.12, which uv can install) and that Construction must end on 2026-12-16. Presented the U0 Functional Design completion message and asked for approval before U0 Code Generation and U1."
+**Context**: CONSTRUCTION - Functional Design U0, Step 8 gate (Wait for Explicit Approval).
+
+---
+
+## CONSTRUCTION - Functional Design U0 (Approval Prompt)
+**Timestamp**: 2026-12-14T19:00:30Z
+**User Input**: "N/A (approval prompt from the AI; waiting for the user's response)"
+**AI Response**: "Approval prompt presented: 'REVIEW REQUIRED: Please examine the functional design artifacts at: aidlc-docs/construction/u0-project-foundation/functional-design/. You may: Request Changes, or Continue to Next Stage - Approve functional design and proceed to Code Generation (U0 Project foundation).'"
+**Context**: CONSTRUCTION - Functional Design U0, Step 8 gate.
+
+---
+## CONSTRUCTION - Functional Design U0 (Approval Response)
+**Timestamp**: 2026-12-14T19:10:00Z
+**AI Prompt**: "批准 U0 的 Functional Design，然后进入 U0 Code Generation 吗？"
+**User Input**: "总之帮我把我的部分全部做好。批准"
+**AI Response**: "Recorded explicit approval of the U0 Functional Design artifacts. Read the rest of the message ('anyway, get my whole part done for me') as a standing instruction from Zheng Kang to carry on through the remaining gates of U0 and U1 without stopping at each one: (1) U0 Code Generation plan and generation; (2) U1 Functional Design, where the AI answers its own questions with the recommended option and marks each answer as chosen by the AI under this instruction; (3) U1 Code Generation plan and generation. Each gate that is passed this way is logged below as 'passed under the standing instruction of 2026-12-14T19:10:00Z', not as a separate user approval. All artifacts are presented to the user for review at the end, and the user can still request changes. Note for the team: U0 is owned by all four members (FU1), so the U0 code also needs the review of the other three members (unit-of-work.md Section 3, item 6)."
+**Context**: CONSTRUCTION - Functional Design U0 APPROVED. Standing instruction recorded for U0 Code Generation and all of U1.
+
+---
+## CONSTRUCTION - Code Generation U0 (Plan, Generation, and Completion)
+**Timestamp**: 2026-12-14T19:45:00Z
+**User Input**: "N/A (passed under the standing instruction of 2026-12-14T19:10:00Z)"
+**AI Response**: "Created `aidlc-docs/construction/plans/u0-project-foundation-code-generation-plan.md` (9 steps) and executed it. Installed uv 0.13.15 on this laptop; `uv sync` installed Python 3.12.16 and the dependencies (langchain 1.6.0, langchain-openai 1.8.10, langchain-chroma 1.2.0, chromadb 1.5.9). Created pyproject.toml, uv.lock, .env.example, .gitignore, src/reporttrace/{domain,settings,api_check}.py, src/reporttrace/agent/models.py, tests/conftest.py, the fakes in tests/fakes/ (with invented FY2024 and FY2025 sample pages, companyfacts, and submissions files), and 5 unit test files. ruff, ruff format, mypy --strict, and pytest (36 tests) pass. The Cornell API check was NOT run: it needs the team's API key in .env. Summary with deviations: `aidlc-docs/construction/u0-project-foundation/code/code-summary.md`. The other three members still need to review U0."
+**Context**: CONSTRUCTION - Code Generation U0 complete; approval gate passed under the standing instruction; final review by the user at the end.
+
+---
+
+## CONSTRUCTION - Functional Design U1 (Plan, Answers, and Artifacts)
+**Timestamp**: 2026-12-14T20:00:00Z
+**User Input**: "N/A (passed under the standing instruction of 2026-12-14T19:10:00Z)"
+**AI Response**: "Created `aidlc-docs/construction/plans/u1-report-library-functional-design-plan.md` with 10 questions (section labels, splitting and evidence IDs, table of contents, note recognition, line-item map format, values filed more than once and figure IDs, which values belong to a report, fiscal year, second runs, failures). Each was answered by the AI with the recommended option A and marked '(AI, recommended)'. Generated `aidlc-docs/construction/u1-report-library/functional-design/` domain-entities.md, business-rules.md (BR-U1-1 to BR-U1-34), and business-logic-model.md."
+**Context**: CONSTRUCTION - Functional Design U1 complete; approval gate passed under the standing instruction; final review by the user at the end.
+
+---
+## CONSTRUCTION - Code Generation U1 (Plan, Generation, and Completion Message)
+**Timestamp**: 2026-12-14T21:00:00Z
+**User Input**: "N/A (passed under the standing instruction of 2026-12-14T19:10:00Z)"
+**AI Response**: "Created `aidlc-docs/construction/plans/u1-report-library-code-generation-plan.md` (7 steps) and executed it. Created src/reporttrace/storage/ (database, companies, passages, figures, library_info, vectors, writers) and src/reporttrace/ingestion/ (edgar, parser, splitter, line_items.json, figures, pipeline, cli), tests/fakes/fake_index.py, tests/fakes/library.py, unit tests in tests/unit/storage and tests/unit/ingestion, and tests/integration/test_ingestion.py. One design change found while testing: the parser rule for the table of contents (BR-U1-11, Question 3) was refined from 'keep the longest occurrence' to 'runs of item headings, taken by amount of text', because the old rule let the last table-of-contents entry take the text before Item 1; business-rules.md and the plan were updated. ruff, ruff format, mypy --strict, and pytest (125 tests; storage and ingestion coverage 96% to 100%) pass. Not done: the demo library build and its review (needs SEC_USER_AGENT, the API key, and the network), and the Cornell API check. Code summary with interface changes for U2 to U4: `aidlc-docs/construction/u1-report-library/code/code-summary.md`. Presented the completion message and asked Zheng Kang to review."
+**Context**: CONSTRUCTION - Code Generation U1 complete; waiting for the user's review.
+
+---
+## CONSTRUCTION - Code Generation U1 (Question About Setting Up .env)
+**Timestamp**: 2026-12-14T21:10:00Z
+**User Input**: "[Screenshot of the AI's instruction to copy .env.example to .env and fill in the Cornell API key and SEC_USER_AGENT] 要怎么做？"
+**AI Response**: "Explained step by step how to create .env (Run button or PowerShell command), open it in an editor, fill in OPENAI_API_KEY and SEC_USER_AGENT, save, and keep the key out of the chat. The U1 review and the demo library build still wait."
+**Context**: CONSTRUCTION - Code Generation U1, waiting for the user's review; helping the user prepare the demo library build.
+
+---
+## CONSTRUCTION - Code Generation U1 (Question About SEC_USER_AGENT)
+**Timestamp**: 2026-12-14T21:15:00Z
+**User Input**: "这里为什么要填我的Cornell邮箱？会有什么影响？我会收到很多邮件吗？"
+**AI Response**: "Explained that the SEC's fair-access policy asks every automated request to carry a User-Agent with a name and contact email, which is sent only in the request header to sec.gov and data.sec.gov; that the SEC does not send emails or subscribe the address, and would only use it to contact the user if the script caused a problem; that requests without it may be blocked (status 403); that the run stays within 10 requests per second and downloads each file once; and that any working email (or a team or course email) can be used instead."
+**Context**: CONSTRUCTION - Code Generation U1, waiting for the user's review; helping the user prepare the demo library build.
+
+---
+## CONSTRUCTION - Code Generation U1 (.env Ready; Cornell API Check Started)
+**Timestamp**: 2026-12-14T21:25:00Z
+**User Input**: "保存好了"
+**AI Response**: "The user saved .env with the API key and SEC_USER_AGENT (the AI did not read the file's values). Running the Cornell API check (`uv run python -m reporttrace.api_check`), as offered in the previous answer."
+**Context**: CONSTRUCTION - U0 Cornell API check.
+
+---
+## CONSTRUCTION - U0 Cornell API Check (Result) and Demo Library Build Started
+**Timestamp**: 2026-12-14T21:28:00Z
+**User Input**: "N/A (result of the check the user asked for)"
+**AI Response**: "Cornell API check result: [passed] 1a embeddings, API, configured settings (openai.text-embedding-3-large, check_embedding_ctx_length=true); [passed] 2 tool calling (openai.gpt-4o); [passed] 3 create_agent + response_format. RESULT: all checks passed. No embedding fallback is needed; the .env defaults stay (EMBEDDING_BACKEND=api, EMBEDDING_CHECK_CTX_LENGTH=true). Started the demo library build: `uv run reporttrace-ingest --verbose` (ten demo companies, three years each)."
+**Context**: CONSTRUCTION - U0 API check done; U1 demo library build running.
+
+---
+## CONSTRUCTION - Code Generation U1 (Demo Library Built and Reviewed)
+**Timestamp**: 2026-12-14T22:00:00Z
+**User Input**: "N/A (continuation of the build the user asked for)"
+**AI Response**: "First build: `uv run reporttrace-ingest` succeeded for all ten demo companies (30 reports, all 23 items recognised in each, 1% to 6% of text under Other), but NVDA had 0 notes. Cause: NVIDIA's Item 8 only refers to Item 15, which holds the statements and notes. Fix: notes are also recognised in Item 15 (labels 'Item 15, Note N', code I15N{N}), and an exhibit index or signatures line ends the notes; BR-U1-12 updated; a parser test added; ruff, mypy, and pytest (126 tests) pass. Second build: NVDA now has 17 notes per report; only NVDA was embedded again (894 passages), the other nine companies embedded 0 passages, confirming NFR-2.1 on real data. Spot checks of five figures against the published statements all match. Missing line items are concepts the companies do not file (for example Amazon total liabilities). No company was replaced (FR-1.2). Results recorded in the U1 code summary and aidlc-state.md. U1 Code Generation now waits for Zheng Kang's approval."
+**Context**: CONSTRUCTION - Code Generation U1, demo library done; waiting for the user's approval.
+
+---
+## CONSTRUCTION - Code Generation U1 (Approval Response)
+**Timestamp**: 2026-12-14T22:10:00Z
+**AI Prompt**: "批准 U1 的 Code Generation，交给 Chengcheng Chen 开始 U2 吗？"
+**User Input**: "批准 U1"
+**AI Response**: "Recorded Zheng Kang's explicit approval of U1 Report library: Functional Design (whose answers the AI chose under the standing instruction) and Code Generation, including the demo library build. Marked U1 complete in aidlc-state.md. Next stage: Functional Design of U2 Evidence, owned by Chengcheng Chen. U0 still needs the review of the other three members."
+**Context**: CONSTRUCTION - U1 Report library APPROVED. Next: U2 Functional Design (Chengcheng Chen).
+
+---
+## CONSTRUCTION - Question Before Pushing to GitHub
+**Timestamp**: 2026-12-14T22:20:00Z
+**User Input**: "在我pr到github前，我应该把api key和我的邮箱删掉吗？"
+**AI Response**: "Checked every project file except .env, .venv/, and data/: the API key appears in no other file, and the user's email appears nowhere (only the NetID in the README team table and a placeholder 'your-netid@cornell.edu' in .env.example). .env and data/ are listed in .gitignore. Advised that nothing needs to be deleted, that .env should stay on the laptop and must not be committed, and how to verify with `git status` before the commit."
+**Context**: CONSTRUCTION - after U1 approval; preparing the user's pull request.
+
+---
+## CONSTRUCTION - Pull Request for U0 and U1 (User Request)
+**Timestamp**: 2026-12-14T22:40:00Z
+**User Input**: "帮我把我的部分做一个PR到github https://github.com/biyxx24/INFO5940-Team23/tree/Zheng 要确保安全"
+**AI Response**: "Connected the local folder to the repository (git init, remote origin, local branch Zheng reset onto origin/Zheng at ab4c48f, which equals main). Restored tech-env.md, which an early `ruff format .` had changed in one code example, and excluded `*.md` from ruff so team documents are never reformatted. Verified that audit.md only appends to the remote version. Security checks on the staged files: .env, data/, .venv/, caches, the database, the Chroma index, and logs are not staged; the API key and the contact email from .env appear in no staged file; the only key-like string is the fake test key in tests/conftest.py. ruff, ruff format, mypy, and pytest (126 tests) pass. Committing U0 and U1 to branch Zheng and pushing; the pull request targets main."
+**Context**: CONSTRUCTION - after U1 approval; publishing the user's work.
+
+---
