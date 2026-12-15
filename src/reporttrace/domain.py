@@ -15,6 +15,7 @@ from enum import Enum
 TICKER_PATTERN = r"^[A-Z]{1,5}$"
 EVIDENCE_ID_PATTERN = r"^[A-Z]{1,5}-FY\d{4}-[A-Z0-9]{4,8}-\d{4}$"
 FIGURE_ID_PATTERN = r"^[A-Z]{1,5}-FIG-[A-Z0-9]{2,12}-FY\d{4}-R\d{4}$"
+CALCULATION_ID_PATTERN = r"^CALC-\d{3}$"
 
 MIN_FISCAL_YEAR = 1990
 MAX_FISCAL_YEAR = 2100
@@ -146,6 +147,8 @@ class Calculation:
     operand_sources: list[str]
     result: Decimal
     formula: str
+    based_on_quoted: bool = False
+    fiscal_year: int | None = None
 
 
 class StepKind(Enum):
