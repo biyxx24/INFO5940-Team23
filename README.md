@@ -48,6 +48,17 @@ ReportTrace will be a local Streamlit web app with the five features in the tabl
 
 We meet three a week: two 1-hour in-person session on campus to run the AI-DLC workflow together, and a 30-minute Zoom check-in to review new documents and plan the next session. Between meetings we use a team group chat and track tasks as GitHub Issues. Xihe Xu runs Claude Code and commits during Inception; everyone joins each session, answers the agent's questions, and approves each stage as a group.  During Construction, each unit of work has one owner who reviews its code and tests.
 
+## Running ReportTrace
+
+Copy `.env.example` to `.env` and fill in the API key and the SEC contact string, then build the report library once with `uv run reporttrace-ingest`. After that, one command starts the backend (FastAPI on `http://127.0.0.1:8000`) and the page (Streamlit on `http://127.0.0.1:8501`) and opens the page in the browser; Ctrl+C stops both:
+
+```bash
+uv sync
+uv run reporttrace
+```
+
+In the page, open a company in the Report Library on the left and tick one fiscal year (or up to three to compare them); then ask a question in the AI Research Assistant. A click on a citation shows its source in the Document Viewer on the right. `uv run reporttrace-eval check` checks the team's evaluation question set; `uv run pytest` runs the offline tests.
+
 ## Repository layout
 
 ```text
@@ -62,4 +73,4 @@ aidlc-docs/              everything AI-DLC generates
   inception/             requirements, user stories, plans, application design, units of work
 ```
 
-Application code will be added at the repository root (outside `aidlc-docs/`) during the Construction phase. No API keys or other secrets are committed.
+Application code is in `src/reporttrace/` and the tests are in `tests/`, outside `aidlc-docs/`. No API keys or other secrets are committed.

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import sys
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -26,3 +29,35 @@ def make_settings(tmp_path: Path, **overrides: object) -> Settings:
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
     return make_settings(tmp_path)
+
+
+def _chroma_systems() -> dict[str, Any]:
+    """The Chroma systems that this process holds open, by their identifier."""
+    if "chromadb" not in sys.modules:
+        return {}
+    from chromadb.api.shared_system_client import SharedSystemClient
+
+    return dict(SharedSystemClient._identifier_to_system)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _release_chroma_files(request: pytest.FixtureRequest) -> Iterator[None]:
+    """Stop the Chroma systems that a test module opened, so that their files are closed.
+
+    Chroma keeps one system, with its files open, for every index folder that a process
+    opens. A run of the whole suite opens hundreds of temporary libraries and reached the
+    limit of open files on Windows. The acceptance folder shares one library for the whole
+    session and is left alone.
+    """
+    before = set(_chroma_systems())
+    yield
+    if "acceptance" in request.path.parts:
+        return
+    from chromadb.api.shared_system_client import SharedSystemClient
+
+    for identifier, system in _chroma_systems().items():
+        if identifier in before:
+            continue
+        system.stop()
+        SharedSystemClient._identifier_to_system.pop(identifier, None)
+        SharedSystemClient._identifier_to_refcount.pop(identifier, None)

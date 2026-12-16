@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ReportTrace · Research workspace preview</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#13243d;--sub:#51647a;--line:#dbe2eb;--blue:#2a54bb;--pale:#edf3ff;--green:#066854;--mint:#ddf5eb}
+body{margin:0;background:#f3f6fa;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,blockquote,figure{margin:0}
+h1{font-size:25px;letter-spacing:-.9px}h2{font-size:17px;letter-spacing:-.35px}h3{font-size:14px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+label,summary{cursor:pointer}label:hover,summary:hover,a:hover{filter:brightness(.86);text-decoration:underline}
+a{color:var(--blue);text-decoration:none}summary:focus-visible,a:focus-visible{outline:3px solid #92b7ff}
+.switch{position:fixed;top:0;left:0;opacity:0;width:1px;height:1px}
+#library:focus-visible~.page label[for=library],#compare:focus-visible~.page label[for=compare],
+#rev:focus-visible~.page label[for=rev],#sales:focus-visible~.page label[for=sales],
+#prior:focus-visible~.page label[for=prior],#latest:focus-visible~.page label[for=latest]{outline:3px solid #92b7ff}
+.row,.button,.source,.ticker,.badge,summary,.brand{display:flex;align-items:center;gap:9px}
+.row{flex-wrap:wrap}.spread{justify-content:space-between}.small,small{font-size:13px;color:var(--sub)}
+.page{min-height:100dvh;display:flex;flex-direction:column}
+nav{background:white;border-bottom:1px solid var(--line)}
+.max{width:min(100%,1680px);padding-inline:clamp(18px,3.2vw,50px);margin-inline:auto}
+nav .max{min-height:64px;padding-block:10px}
+.brand{font-weight:730;letter-spacing:-.8px;font-size:21px;margin-right:15px}
+.brand svg{width:31px;height:31px}
+.button{padding:7px 12px;border:1px solid #cfdae9;background:white;border-radius:8px;font-weight:600;font-size:13px;color:#334865}
+#library:checked~.page .libraryButton,#compare:checked~.page .compareButton{background:var(--pale);border-color:#bfd0fa;color:var(--blue)}
+.indicator{background:#108465;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #e0f6ee}
+.design{margin-left:12px;padding-left:20px;border-left:1px solid var(--line)}
+.scope{padding-block:18px;gap:12px}
+.scope .row{gap:12px}
+.ticker,.year,.mode{font-size:12px;font-weight:600;border-radius:5px;padding:3px 7px}
+.ticker{background:#e1e7f1;color:#425576;letter-spacing:.6px}
+.year{color:#254fae;background:#e3ebfd}
+.mode{font-weight:500;color:var(--sub);padding-left:0}
+main{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:18px;flex:1}
+.panel{min-width:0;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #1a376006;display:flex;flex-direction:column}
+.top{padding:16px 23px;border-bottom:1px solid #e5eaf1;min-height:62px;align-content:center}
+.top h2 svg{color:var(--blue);width:21px;height:21px}
+.read .top h2 svg{color:var(--green)}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--sub);font-weight:660}
+.body{padding:21px clamp(20px,2.1vw,36px)}
+.chat .body{display:grid;gap:16px;align-content:start}
+.question{background:#f0f4fb;padding:12px 16px;border-radius:4px 12px 12px 12px;font-weight:550;font-size:16px}
+summary{font-weight:550;font-size:13px;list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-2px 2px 0 5px}
+details[open]>summary:after{transform:rotate(225deg);margin-top:3px}
+ol{margin:8px 0 0;font-size:13px;color:var(--sub);padding-left:24px}
+.answer{font-size:clamp(17px,1.3vw,21px);line-height:1.48;letter-spacing:-.25px}
+h3{margin-bottom:5px}strong{font-weight:680}
+.source{display:inline-flex;justify-content:center;vertical-align:middle;min-width:22px;min-height:22px;border-radius:6px;font-size:12px;color:var(--blue);background:var(--pale);font-weight:650;padding:1px 6px;margin-left:3px;white-space:nowrap}
+#rev:checked~.page label[for=rev],#sales:checked~.page label[for=sales],#prior:checked~.page label[for=prior],#latest:checked~.page label[for=latest]{background:var(--blue);color:white}
+table{font-size:14px;width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:8px 10px;border-bottom:1px solid #e6ebf2}
+th{font-size:12px;color:var(--sub);background:#f6f8fb;font-weight:560}
+td:not(:first-child),th:not(:first-child){text-align:right}
+td:last-child{font-weight:600}td:first-child{width:37%}
+.caption{font-size:12px;color:var(--sub);margin-top:5px}
+blockquote{border-left:3px solid #acbccf;color:#3e5065;padding-left:13px;font-family:Georgia,serif;font-size:15px;line-height:1.8}
+.compose{margin:auto 22px 19px;padding:12px 14px;background:#fbfcff;border-radius:10px;border:1px solid #cad6e8;font-size:14px;color:#64758a}
+.compose svg{color:white;background:var(--blue);width:31px;height:31px;padding:6px;border-radius:8px}
+.read{background:#fafbfc}.read .top{background:#fff;border-radius:14px 14px 0 0}
+.read .body{display:flex;flex-direction:column;gap:14px;padding:18px 20px}
+.meta{font-size:13px;color:var(--sub)}
+.meta b{font-size:15px;color:var(--ink)}
+details.evidence{border:1px solid #b5e4d2;background:#edf9f4;border-radius:10px;padding:12px 15px;color:var(--green)}
+.evidence summary:after{margin-left:auto}
+.evidence p{margin-top:6px;font-size:14px;color:#19473f}
+.id{display:block;margin-top:6px;font:12px/1.4 Consolas,monospace;overflow-wrap:anywhere}
+.sheet{background:white;border:1px solid var(--line);border-radius:8px;padding:18px clamp(16px,1.6vw,32px);line-height:1.6}
+.sheet h3{font:600 19px Georgia,serif;letter-spacing:-.3px;margin:2px 0 0}
+.intro{font-size:14px;font-family:Georgia,serif;border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:12px}
+.line{font:15px/1.56 Georgia,serif;padding-block:4px;overflow-wrap:anywhere}
+.hit{background:#e2f6ee;border-left:3px solid #0c8868;margin:3px -10px;padding:6px 7px;font-weight:600}
+mark{background:#ffe493;color:#322506;border-radius:2px}
+#library:not(:checked)~.page aside,#compare:not(:checked)~.page .multi,#compare:checked~.page .single,
+#rev:not(:checked)~.page .revenue,#sales:not(:checked)~.page .sale,#prior:not(:checked)~.page .old,#latest:not(:checked)~.page .new{display:none}
+#compare:checked~#rev,#compare:checked~#sales,#compare:not(:checked)~#prior,#compare:not(:checked)~#latest{display:none}
+#library:checked~.page main{grid-template-columns:218px minmax(0,1.2fr) minmax(0,1fr)}
+#library:checked~.page .body{padding-inline:17px}
+#library:checked~.page .top{padding-inline:16px}
+aside .top{padding-inline:16px}
+aside article{padding:12px 15px;border-bottom:1px solid #e5eaf1;font-size:14px}
+aside article p{font-weight:600;margin-bottom:8px}
+aside article div{padding:7px 0;font-size:13px}
+aside .selected{color:var(--blue);font-weight:600}
+aside .note{padding:15px;font-size:13px;color:var(--sub)}
+footer{text-align:center;color:var(--sub);padding:14px 20px;font-size:12px}
+@media(min-width:1050px) and (min-height:660px){
+  .page{height:100dvh}main{min-height:0}.panel{min-height:0}
+  .body,aside.panel{overflow:auto;scrollbar-width:thin;scrollbar-color:#c6d1de transparent}
+  .compose{flex-shrink:0;margin-top:auto}.chat .body{margin-bottom:8px}
+}
+@media(max-width:1220px){
+  #library:checked~.page aside{position:absolute;z-index:1;top:62px;left:3%;width:242px;box-shadow:0 12px 50px #172a4a26;max-height:80dvh;overflow:auto}
+  #library:checked~.page main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+}
+@media(max-width:920px){
+  main,#library:checked~.page main{grid-template-columns:100%}
+  .design,.tagline{display:none}.scope{padding-block:12px}.top{min-height:48px;padding:12px 18px}
+  .compose{margin-top:6px}nav .max{padding-block:14px}.scope .row{gap:8px}
+  .read{scroll-margin-top:10px}.brand{margin-right:0}.body{padding:18px}
+  .chat .body{gap:14px}table{font-size:13px}td,th{padding:7px}
+}
+@media(max-width:510px){.max{padding-inline:12px}.ready{display:none}.row{gap:6px}.brand{font-size:19px}.scope h1{font-size:21px}.compose{margin:0 15px 15px}.sheet{padding:15px}.button{padding:7px 10px}}
+</style>
+</head>
+<body>
+<input class="switch" id="library" type="checkbox" aria-label="Show report library">
+<input class="switch" id="compare" type="checkbox" aria-label="Compare 2024 and 2025">
+<input class="switch" id="rev" type="radio" name="single" aria-label="Total revenues for FY2025" checked>
+<input class="switch" id="sales" type="radio" name="single" aria-label="Net sales for FY2025">
+<input class="switch" id="prior" type="radio" name="multi" aria-label="Total revenues for FY2024">
+<input class="switch" id="latest" type="radio" name="multi" aria-label="Total revenues for FY2025" checked>
+<div class="page">
+<nav><div class="max row spread">
+ <div class="row"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="0" y="0" width="32" height="32" rx="8" fill="#153974" stroke="none"/><path d="M8 22V8h11l5 5v9" stroke="#accfff" stroke-width="2.1"/><path d="m7 23 6-6 4 3 8-9" stroke="#fff" stroke-width="2.6"/><circle cx="24.5" cy="11.5" r="3" fill="#68dfb6" stroke="none"/></svg>ReportTrace</div>
+ <label class="button libraryButton" for="library"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16M6 9h1m-1 3h1"/></svg>Report library</label></div>
+ <div class="row ready small"><i class="indicator"></i>Library ready <span class="design">Design preview</span></div>
+</div></nav>
+<header class="max scope row spread">
+ <div class="row"><h1>Walmart Inc.</h1><span class="ticker">WMT</span><span class="year multi">FY2024</span><span class="year">FY2025</span><span class="mode single">Single year</span><span class="mode multi">Comparison</span></div>
+ <label for="compare" class="button compareButton"><svg viewBox="0 0 24 24"><path d="M4 20V9h6v11M14 20V4h6v16M2 20h20"/></svg><span class="single">Compare with FY2024</span><span class="multi">Return to FY2025</span></label>
+</header>
+<main class="max">
+ <aside class="panel"><div class="top row spread"><h2>Report library</h2><label for="library" class="button" aria-label="Close library">×</label></div>
+ <article>Apple Inc. <small>AAPL</small></article><article>NVIDIA CORP <small>NVDA</small></article>
+ <article><p>Walmart Inc. <small>WMT</small></p><div>□ &nbsp; FY2026<br>Ended Jan 31, 2026</div><div class="selected">✓ &nbsp; FY2025<br>Ended Jan 31, 2025</div>
+ <div><label for="compare"><span class="single">□ &nbsp; FY2024</span><span class="multi selected">✓ &nbsp; FY2024</span><br>Ended Jan 31, 2024</label></div></article>
+ <div class="note">Preview the two WMT examples by toggling FY2024. Other reports are listed for context.</div></aside>
+ <section class="panel chat">
+ <div class="top row spread"><h2 class="row"><svg viewBox="0 0 24 24"><path d="M20 14v2a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2h6M7 10h4m-4 4h8M18 2l1.7 4.3L24 8l-4.3 1.7L18 14l-1.7-4.3L12 8l4.3-1.7Z"/></svg>Research assistant</h2>
+ <span class="small">Using WMT · <span class="multi">FY2024 + </span>FY2025</span></div>
+ <div class="body">
+ <p class="question single">What were Walmart’s total revenues and net sales in fiscal 2025?</p>
+ <p class="question multi">How did Walmart’s total revenues change from FY2024 to FY2025?</p>
+ <details class="small"><summary><svg viewBox="0 0 24 24"><path d="m3 6 2 2 4-4M3 16l2 2 4-4m4-8h8m-8 10h8"/></svg>Research steps (3)</summary><ol><li>Search the selected reports for revenues.</li><li>Read the income statements in Item 8.</li><li>Check each quoted row against its source.</li></ol></details>
+ <div><h3>Answer</h3><p class="answer single">Walmart reported <strong>$680,985 million</strong> in total revenues <label class="source" for="rev" title="Show evidence">1</label> and <strong>$674,538 million</strong> in net sales <label class="source" for="sales" title="Show evidence">2</label> for FY2025.</p>
+ <p class="answer multi">Total revenues increased from <strong>$648,125 million</strong> <label class="source" for="prior" title="Show evidence">1 · FY2024</label> to <strong>$680,985 million</strong> <label class="source" for="latest" title="Show evidence">2 · FY2025</label>.</p></div>
+ <div><h3>Figures</h3>
+ <table class="single"><thead><tr><th>Metric</th><th>Fiscal year</th><th>USD millions</th><th>Source</th></tr></thead><tbody><tr><td>Total revenues</td><td>2025</td><td>680,985</td><td><label class="source" for="rev" title="Show evidence">1</label></td></tr><tr><td>Net sales</td><td>2025</td><td>674,538</td><td><label class="source" for="sales" title="Show evidence">2</label></td></tr></tbody></table>
+ <table class="multi"><thead><tr><th>USD millions</th><th>FY2024</th><th>FY2025</th></tr></thead><tbody><tr><td>Total revenues</td><td>648,125 <label class="source" for="prior" title="Show evidence">1 · FY2024</label></td><td>680,985 <label class="source" for="latest" title="Show evidence">2 · FY2025</label></td></tr></tbody></table>
+ <p class="caption single">Both figures are quoted from the FY2025 Form 10-K.</p>
+ <p class="caption multi">Changed · Each figure is quoted from its own year’s Form 10-K.</p></div>
+ <div><h3>What the company says</h3>
+ <blockquote class="single">“Total revenues 680,985 648,125 611,289” <label class="source" for="rev" title="Show evidence">1</label><br>“Net sales $ 674,538 $ 642,637 $ 605,881” <label class="source" for="sales" title="Show evidence">2</label></blockquote>
+ <blockquote class="multi">“Total revenues 648,125 611,289 572,754” <label class="source" for="prior" title="Show evidence">1 · FY2024</label><br>“Total revenues 680,985 648,125 611,289” <label class="source" for="latest" title="Show evidence">2 · FY2025</label></blockquote></div>
+ <div><h3>Not found in the reports</h3><p class="small">Nothing is missing.</p></div>
+ </div>
+ <div class="row spread compose" aria-disabled="true">Ask a follow-up question…<svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></div>
+ </section>
+ <section class="panel read">
+ <div class="top row spread"><h2 class="row"><svg viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8m-8 4h6"/></svg>Source reader</h2><span class="small">Stored report text</span></div>
+ <div class="body single revenue"><div class="meta row spread"><div><b>Walmart Inc. · FY2025</b><div>Form 10-K · Ended Jan 31, 2025</div></div><a class="row" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/wmt-20250131.htm">SEC filing <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div><details class="evidence" open><summary><svg viewBox="0 0 24 24"><path d="m9 15 6-6M7 11l-2 2a4 4 0 0 0 6 6l2-2m-2-10 2-2a4 4 0 0 1 6 6l-2 2"/></svg>Evidence <span class="single">1</span><span class="multi">2</span> · Item 8 · Quoted figure</summary><p>Total revenues · 680,985 million USD in FY2025</p><span class="id">WMT-FY2025-ITEM8-0009</span></details><article class="sheet"><div class="eyebrow">Item 8 &nbsp; / &nbsp; Financial statements</div><div class="intro">Walmart Inc.<h3>Consolidated Statements of Income</h3></div><div class="line">Fiscal Years Ended January 31,</div><div class="line">(Amounts in millions, except per share data) 2025 2024 2023</div><div class="line"><b>Revenues:</b></div><div class="line">Net sales $ 674,538 $ 642,637 $ 605,881</div><div class="line">Membership and other income 6,447 5,488 5,408</div><div class="line hit">Total revenues <mark>680,985</mark> 648,125 611,289</div><div class="line"><b>Costs and expenses:</b></div><div class="line">Cost of sales 511,753 490,142 463,721</div><div class="line">Operating, selling, general and administrative expenses 139,884 130,971 127,140</div><div class="line">Operating income 29,348 27,012 20,428</div></article></div>
+ <div class="body single sale"><div class="meta row spread"><div><b>Walmart Inc. · FY2025</b><div>Form 10-K · Ended Jan 31, 2025</div></div><a class="row" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/wmt-20250131.htm">SEC filing <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div><details class="evidence" open><summary><svg viewBox="0 0 24 24"><path d="m9 15 6-6M7 11l-2 2a4 4 0 0 0 6 6l2-2m-2-10 2-2a4 4 0 0 1 6 6l-2 2"/></svg>Evidence 2 · Item 8 · Quoted figure</summary><p>Net sales · 674,538 million USD in FY2025</p><span class="id">WMT-FY2025-ITEM8-0009</span></details><article class="sheet"><div class="eyebrow">Item 8 &nbsp; / &nbsp; Financial statements</div><div class="intro">Walmart Inc.<h3>Consolidated Statements of Income</h3></div><div class="line">Fiscal Years Ended January 31,</div><div class="line">(Amounts in millions, except per share data) 2025 2024 2023</div><div class="line"><b>Revenues:</b></div><div class="line hit">Net sales $ <mark>674,538</mark> $ 642,637 $ 605,881</div><div class="line">Membership and other income 6,447 5,488 5,408</div><div class="line">Total revenues 680,985 648,125 611,289</div><div class="line"><b>Costs and expenses:</b></div><div class="line">Cost of sales 511,753 490,142 463,721</div><div class="line">Operating, selling, general and administrative expenses 139,884 130,971 127,140</div><div class="line">Operating income 29,348 27,012 20,428</div></article></div>
+ <div class="body multi old"><div class="meta row spread"><div><b>Walmart Inc. · FY2024</b><div>Form 10-K · Ended Jan 31, 2024</div></div><a class="row" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/wmt-20240131.htm">SEC filing <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div><details class="evidence" open><summary><svg viewBox="0 0 24 24"><path d="m9 15 6-6M7 11l-2 2a4 4 0 0 0 6 6l2-2m-2-10 2-2a4 4 0 0 1 6 6l-2 2"/></svg>Evidence 1 · Item 8 · Quoted figure</summary><p>Total revenues · 648,125 million USD in FY2024</p><span class="id">WMT-FY2024-ITEM8-0009</span></details><article class="sheet"><div class="eyebrow">Item 8 &nbsp; / &nbsp; Financial statements</div><div class="intro">Walmart Inc.<h3>Consolidated Statements of Income</h3></div><div class="line">Fiscal Years Ended January 31,</div><div class="line">(Amounts in millions, except per share data) 2024 2023 2022</div><div class="line"><b>Revenues:</b></div><div class="line">Net sales $ 642,637 $ 605,881 $ 567,762</div><div class="line">Membership and other income 5,488 5,408 4,992</div><div class="line hit">Total revenues <mark>648,125</mark> 611,289 572,754</div><div class="line"><b>Costs and expenses:</b></div><div class="line">Cost of sales 490,142 463,721 429,000</div><div class="line">Operating, selling, general and administrative expenses 130,971 127,140 117,812</div><div class="line">Operating income 27,012 20,428 25,942</div></article></div>
+ <div class="body multi new"><div class="meta row spread"><div><b>Walmart Inc. · FY2025</b><div>Form 10-K · Ended Jan 31, 2025</div></div><a class="row" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/wmt-20250131.htm">SEC filing <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div><details class="evidence" open><summary><svg viewBox="0 0 24 24"><path d="m9 15 6-6M7 11l-2 2a4 4 0 0 0 6 6l2-2m-2-10 2-2a4 4 0 0 1 6 6l-2 2"/></svg>Evidence <span class="single">1</span><span class="multi">2</span> · Item 8 · Quoted figure</summary><p>Total revenues · 680,985 million USD in FY2025</p><span class="id">WMT-FY2025-ITEM8-0009</span></details><article class="sheet"><div class="eyebrow">Item 8 &nbsp; / &nbsp; Financial statements</div><div class="intro">Walmart Inc.<h3>Consolidated Statements of Income</h3></div><div class="line">Fiscal Years Ended January 31,</div><div class="line">(Amounts in millions, except per share data) 2025 2024 2023</div><div class="line"><b>Revenues:</b></div><div class="line">Net sales $ 674,538 $ 642,637 $ 605,881</div><div class="line">Membership and other income 6,447 5,488 5,408</div><div class="line hit">Total revenues <mark>680,985</mark> 648,125 611,289</div><div class="line"><b>Costs and expenses:</b></div><div class="line">Cost of sales 511,753 490,142 463,721</div><div class="line">Operating, selling, general and administrative expenses 139,884 130,971 127,140</div><div class="line">Operating income 29,348 27,012 20,428</div></article></div>
+ </section>
+</main>
+<footer>Layout preview · Select a blue citation to inspect its source. Questions, answers and steps are illustrative. Chat is disabled.</footer>
+</div>
+</body>
+</html>

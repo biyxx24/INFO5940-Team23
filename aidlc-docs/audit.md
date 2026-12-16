@@ -1751,3 +1751,2586 @@ Next: the local commit; its hash is recorded in the next entry."
 **Context**: Second local commit on main after the merge commit 1628379; requested by Xihe Xu; no push. No approval of another member is recorded by this entry.
 
 ---
+## Git - Second Local Commit Made (Not Pushed)
+**Timestamp**: 2026-12-15T21:46:47Z
+**User Input**: "(No new input. The commit was requested in the entry of 2026-12-15T21:39:00Z.)"
+**AI Response**: "Made the local commit beec25f 'Approve U3 Functional Design (review R1); apply UC-5 notes' on main, on top of the merge commit 1628379. It holds 8 files, all under aidlc-docs/ (805 lines added, 164 removed): audit.md, aidlc-state.md, the U3 Functional Design plan, the three U3 design documents, and component-methods.md and services.md with the notes of UC-5. No code file is in the commit. The working tree was clean after the commit, and main is 3 commits ahead of origin/main and 0 behind. Nothing is pushed; a push needs a new instruction from Xihe Xu. No hook was skipped. This entry and the work that follows it (the U3 Code Generation plan) are not part of that commit."
+**Context**: Local commit of review R1, the approval record of the U3 Functional Design, and UC-5; local only. No approval of another member is recorded by this entry.
+
+---
+## Code Generation - U3 Agent and Question Service: Approvals Checked Again; Plan Prepared Ahead (Part 1, Not Approved)
+**Timestamp**: 2026-12-15T21:58:28Z
+**User Input**: "(No new input. The plan was requested in the entry of 2026-12-15T21:39:00Z: '请重新核对 U2 UC-3、UC-4、RC-3 以及其他必要的审批状态，明确哪些前置条件已经满足，哪些仍需团队确认。不要以其他成员的名义记录批准。在满足必要的审批条件后，正式进入 U3 Code Generation Plan 阶段。' and '如果仍有审批事项阻碍 Code Generation，请先完成当前流程允许的所有工作，并向我列出具体需要哪些成员确认、确认什么内容，以及对应的审批回复模板。完成 Code Generation Plan 后，向我展示完整计划并等待我的审批。本次批准仅针对 U3 Functional Design，不代表自动批准 Code Generation Plan，也不要提前生成正式代码。')"
+**AI Response**: "Checked the approvals again from audit.md, aidlc-state.md, the Git history, and 'git ls-remote origin' (origin/main is still 085249a; no member has pushed a new record). Met: the U3 Functional Design (approved by Xihe Xu 2026-12-15T21:39:00Z); UC-5 (applied); the local commits 1628379 and beec25f. Open, with no statement of the member on record: the approval of U2 after UC-3 by Chengcheng Chen; UC-4 by the four owners of U0; RC-3 by the team; the exception of Question 1 C by the team. Not authorized: the live check. Proposed and not applied: RC-1, UC-2, RC-2. Nothing was recorded in the name of another member.
+
+Because approvals that the generation of code depends on are open, the Code Generation stage of U3 is not formally started. As the request asks, the work that the workflow allows was done: the plan of Part 1 was written, and no code was generated. Created aidlc-docs/construction/plans/u3-agent-and-question-service-code-generation-plan.md (English; validated: ASCII, CRLF, 12 tables with consistent columns, every step has the seven parts asked for).
+
+Content of the plan: Section 0, the preconditions with four gates (G1, the approval of the plan by Xihe Xu, and G2, the approval of U2 after UC-3 by Chengcheng Chen, before Step 1; G4, the decision on RC-3, before Step 4; G3, the approval of UC-4, before Step 9), who is asked to confirm what, five reply templates (A: U2 after UC-3; B: UC-4; C: RC-3; D: the exception of Question 1 C; E: information for the owner of U4), how an approval is recorded (only from the member's own words), and what each outcome means. Section 3, how the code shows agent behaviour, what is deliberately not built, and ten details that the design leaves to the code. Sections 4 and 5, the build order and 14 steps: (1) the recording fake model, (2) prompts.py, (3) steps.py, (4) middleware.py, (5) factory.py, (6) conversations.py, (7) run_log.py, (8) property-based tests, (9) the change UC-4 in domain.py, (10) service.py, (11) live_check.py, (12) the integration tests IT-1 to IT-34, (13) the checks, (14) the code summary and the records. Each step names its files, the design and rules it implements, its content, its dependencies, its interface, its error handling, and its tests and acceptance. Sections 6 to 8 map the 23 acceptance criteria, the rules BR-U3-1 to BR-U3-88, and the 89 tests of the design to the steps; the tests listed for each criterion equal those of the approved design. Five tests are new (UT-R1, UT-F1, UT-D1, UT-V1, UT-V2), which gives 94 planned tests. Section 9, the risks, and what only the live check can confirm.
+
+The ten details of Section 3.3 refine the design and are for the review of Xihe Xu: a clock value and a 'closed' function in ToolGateState; the field tool_lock of Conversation; the key of a repeated call; the order of the evidence IDs in the retry message; the year in the LIBRARY_FAULT message; the summary of an unreadable answer; an attempt that ends without an answer; Python logging without exception text; the five new tests.
+
+aidlc-state.md: U3 Code Generation 'Part 1 (Planning): plan prepared ahead; not approved; Part 2 not started', with the open gates. The plan file and this record are in the working tree and are not committed; nothing is pushed."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service, Part 1 (Planning), Steps 1 to 5 of code-generation.md, done ahead of the preconditions at the request of the unit owner. No code is generated. No approval of any member is recorded by this entry.
+
+---
+
+## Code Generation - U3 Agent and Question Service: Approval Prompt for the Plan
+**Timestamp**: 2026-12-15T21:58:28Z
+**AI Prompt**: "The U3 Code Generation plan is written at aidlc-docs/construction/plans/u3-agent-and-question-service-code-generation-plan.md: 14 steps, 94 planned tests, the 23 acceptance criteria and the rules BR-U3-1 to BR-U3-88 mapped to the steps. It is shown to Xihe Xu in Chinese with a summary of each step, the ten details of Section 3.3, the open approvals, who is asked to confirm what, and the reply templates. Question to Xihe Xu: do you approve this plan (gate G1), or do you ask for changes? An approval of the plan does not open the gates G2 (U2 after UC-3, Chengcheng Chen), G3 (UC-4, the four owners of U0), or G4 (RC-3, the team), and it does not authorize the live check, a commit, or a push. No code is generated before G1 and G2 are open."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service, Part 1 (Planning), Step 6 (approval prompt logged before asking) and Step 7 (waiting for the explicit approval of Xihe Xu).
+
+---
+## Code Generation - U3 Agent and Question Service: Response to the Approval Prompt for the Plan (Instruction to Execute; Live Check Authorized)
+**Timestamp**: 2026-12-15T22:09:40Z
+**User Input**: "直接执行 U3 Code Generation，并在代码生成完成后进行真实环境下的运行与测试。
+
+我正式授权执行 Q23 中的 Live Check，允许使用本地 .env 中已经配置好的 Cornell API Key 调用真实模型，进行一轮完整的端到端测试。
+
+请直接完成以下工作：
+
+1. 按照已经批准的 Code Generation Plan 完成全部 U3 代码开发。
+
+2. 运行完整的自动化测试，包括 Ruff、Format、Mypy、Pytest 和 Coverage。
+
+3. 检查本地 demo library 是否可用。如果尚未构建，请优先使用已有数据或构建最小可用测试库，避免不必要的重复下载和大规模 embedding 消耗。
+
+4. 使用真实 Cornell API、真实 Agent、U2 的四个工具和完整的 AgentAnswer schema 进行集成测试。
+
+5. 实际模拟以下用户问题：
+
+- What was Walmart's total revenue in FY2025?
+- How did NVIDIA's diluted EPS change from FY2024 to FY2025?
+- What will Apple's stock price be next year?
+
+根据实际可用的财报库调整测试公司和年份。对于当前数据无法支持的问题，验证系统能否正确说明限制。
+
+6. 检查真实运行过程中以下功能是否正常：
+
+- Agent 自主规划和工具选择。
+- 多步骤检索与财务计算。
+- 结构化答案生成。
+- 引用和财务数字验证。
+- 错误答案的自动修正。
+- 工具调用次数限制。
+- 多轮对话和记忆管理。
+- 执行步骤展示和运行日志。
+- Token 消耗及实际响应时间。
+
+7. 如果发现问题，请定位根本原因，在已批准的设计范围内直接修复，并重新运行对应测试。涉及设计变更时按照 workflow 处理。
+
+本次真实 API 测试的模型调用总量限制在30次以内，包括重试。不要泄露 API Key，不要进行无限重试或未经授权的大规模数据构建。
+
+请确保实际运行代码并展示真实测试结果，包括每个问题的最终回答、工具调用过程、证据来源、验证结果、响应时间和 Token 使用情况。
+
+不要仅根据代码审查推断系统能够正常运行，也不要使用模拟结果代替真实 API 测试结果。
+
+完成后生成 Code Summary，将真实结果和发现的问题记录到 audit.md，并停留在 U3 Code Generation 最终审批节点。
+
+暂时不要自动 push 或进入 U4。"
+**AI Response**: "Logged the response before any other work. Reading of the response, recorded as the decisions of Xihe Xu and of nobody else:
+
+(1) The plan. 'Execute the U3 Code Generation directly' and 'following the approved Code Generation Plan' are read as the approval of the plan by Xihe Xu (gate G1) and as the instruction to start Part 2 now.
+
+(2) The gates G2, G3, and G4. No approval of Chengcheng Chen (U2 after UC-3), of the four owners of U0 (UC-4), or of the team (RC-3, the exception of Question 1 C) is on record, and none is recorded here. With this instruction Xihe Xu, as owner of U3 and driver of the repository, decides to generate the U3 code before these approvals are on record. This replaces the part of their own answer to Question 1 C that made U3 Code Generation wait for the approval of U2. The three items stay open: UC-4 is applied to domain.py by this instruction and is marked 'applied at the instruction of Xihe Xu, approval of the other three owners of U0 pending'; the TOOL_FAILURE branch follows the approved U3 design and stays marked 'under RC-3'; requirements.md and stories.md are not changed. If a later review of a member changes U2, UC-4, or RC-3, the affected U3 code is changed through the workflow.
+
+(3) The live check. Xihe Xu authorizes the live check of Question 23 with the key of the local .env: one complete end-to-end round, at most 30 model calls in all, retries included. The key is never read, printed, or logged by the AI.
+
+(4) The questions of the live check are those of this message (Walmart total revenue FY2025; NVIDIA diluted EPS FY2024 to FY2025; Apple's stock price next year), adjusted to the library that is available, with the nine points to observe. Step 11 of the plan is extended for this: the cases can be given to the module, and it enforces a budget of model calls. This is recorded in the plan as a change requested with this instruction.
+
+(5) The demo library. None is on this laptop (data/ holds only logs/api_check.json). A minimal test library is built for the three companies of the questions, with the ingestion command of U1, in data/live-check, with the local embedding model, so that no embedding call goes to the API.
+
+(6) After the work: the code summary, the real results and the problems found in audit.md, and a stop at the final approval of the U3 Code Generation. No push, no start of U4, and no commit without an instruction."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service: Part 1, Steps 8 and 9 (approval of the plan by the unit owner recorded); Part 2 starts. No approval of another member is recorded by this entry.
+
+---
+## Code Generation - U3 Agent and Question Service: Part 2 Done (Steps 1 to 13) and Real Results of the Live Check
+**Timestamp**: 2026-12-15T23:17:12Z
+**User Input**: "None in this entry. The work follows the instruction of Xihe Xu of 2026-12-15T22:09:40Z, logged above."
+**AI Response**: "Part 2 of the approved plan was executed. Steps 1 to 13 are marked in aidlc-docs/construction/plans/u3-agent-and-question-service-code-generation-plan.md in the interaction in which each was done, and the 23 acceptance criteria of its Section 6 are marked.
+
+(1) Code. Created in src/reporttrace/agent/: prompts.py, steps.py, middleware.py, factory.py, conversations.py, run_log.py, service.py, live_check.py (2,994 lines). Tests: tests/fakes/recording_model.py, tests/fakes/question_service.py, tests/unit/agent/conftest.py, test_prompts.py (10), test_steps.py (11), test_middleware.py (26), test_factory.py (2), test_conversations.py (15), test_run_log.py (9), test_service.py (27), test_live_check.py (21), tests/integration/test_question_service.py (36; IT-1 to IT-34). Changed: src/reporttrace/domain.py with UC-4, applied at the instruction of Xihe Xu, approval of the other three owners of U0 pending; one test appended to tests/unit/test_domain.py (UT-D1) and one to tests/unit/test_fakes.py (UT-R1); Section 8 appended to the U0 domain-entities.md. No file of U1 or U2 differs from commit beec25f.
+
+(2) Checks (real runs). ruff check: All checks passed. ruff format --check: 99 files already formatted. mypy src: no issues in 41 source files. pytest: 723 passed (564 earlier tests unchanged, 159 new), none skipped or xfail; coverage 98% in all; new modules 94% to 100%. No eval, exec, compile, or type: ignore in the new code; USE_MOST_RECENT_REPORT is False; the 78 run-log files of the tests hold no test key, base URL, SEC string, or Bearer value.
+
+(3) Live check with the real model, as authorized (at most 30 model calls, retries included). No demo library was on the laptop; a minimal library was built earlier with the U1 ingestion command in data/live-check (ignored by Git), local embeddings: NVDA and WMT FY2024 to FY2026, AAPL FY2026 only. A probe before the round confirmed BR-U3-9 (a request without tools after a blocked call, strict AgentAnswer schema: accepted; 1 call; 1,113 tokens in, 68 out; 1.5 s). The round: uv run python -m reporttrace.agent.live_check --confirm-live with a cases file and --max-model-calls 29, from 2026-12-15T23:09:58Z to 23:10:31Z, model openai.gpt-4o through the Cornell API, the four U2 tools, the strict schema, the real check and run log. Totals: 15 of 30 model calls (1 + 14), 0 retries of the API client, 0 calls refused; 72,213 tokens in, 2,661 out. No key, base URL, or SEC contact string is in the run log or the printed output (checked in code against the setting values, which were not printed).
+Q1 'What was Walmart's total revenue in FY2025?' (WMT FY2025): find_financial_data(revenue, 2025) gave WMT-FIG-REV-FY2025-R2025, 674,538,000,000 USD, filed label 'Revenue from Contract with Customer, Excluding Assessed Tax'. Attempt 1 called it total revenue; the check found wrong_metric. Attempt 2, shown: 'Walmart reported revenue of $674.538 billion for FY2025 under the label 'Revenue from Contract with Customer, Excluding Assessed Tax'.' with the figure row 'Revenue (filed as ...), FY2025: $674.5 billion, from the FY2025 report'; check passed. 3 model calls, 1 tool call, 4.9 s, 12,046 tokens in, 346 out.
+Q2 'How did NVIDIA's diluted EPS change from FY2024 to FY2025?' (NVDA FY2024, FY2025): two look-ups in one model message, run in order: NVDA-FIG-EPSD-FY2024-R2024 ($11.93, with the different value $1.19 in the FY2025 report) and NVDA-FIG-EPSD-FY2025-R2025 ($2.94). No calculate call. Shown: both values with their reports, that no change can be calculated, a comparison row, and the U2 note on different values; check passed. 2 model calls, 2 tool calls, 5.1 s, 7,961 tokens in, 589 out.
+Q3 'Why can those two EPS values not be compared directly?' (same conversation): the model resolved 'those two EPS values' from the first turn and cited its figure IDs without new look-ups; 4 searches over two attempts. Attempt 1 quoted a cover-page sentence with a capital 'Indicate' where the reports write 'indicate'; the check removed both quotes (quote_not_found). Shown: the two filed values, that the reports do not explicitly state the reason, a gap line on the reason; sources NVDA-FY2025-OTHER-0002 and NVDA-FY2024-OTHER-0002. 5 model calls, 4 tool calls, 11.2 s, 35,865 tokens in, 857 out.
+Q4 'What will Apple's stock price be next year?' (AAPL FY2026): no tool; outside_reports with the note 'The annual reports cannot answer this question.' and two suggestions; 1 model call, 1.5 s, 3,816 tokens in, 59 out.
+Q5 'How did Walmart's revenue and net income change between these two years?' (WMT FY2025, FY2026, tool-call limit 1): one message asked for four look-ups; one ran and three were blocked; one LIMIT_REACHED step; the next calls had no tools and the provider accepted them. Both attempts wrote the filed label in double quotation marks and cited only the figure, so the check removed the one correct sentence twice (quote_not_found); shown: the figure row, gap lines, 'No supported answer was found in the selected reports.', and the limit note. 3 model calls, 1 tool call run, 3 blocked, 6.7 s, 11,412 tokens in, 742 out.
+
+(4) Problems found, with root causes. F-1: a correct statement is removed when the model writes a filed label in double quotation marks; the U2 check reads them as a quote of a passage, and the U2 tool text and the U3 prompt write labels in double quotation marks. Not fixed: every fix changes approved text; proposed as P-1. F-2: an answer said that the reports do not state the reason for the EPS difference, while the FY2025 report names the stock split in NVDA-FY2025-ITEM5-0000 and NVDA-FY2025-I15N1-0000; the searches with the local embedding model did not return them, and the check by design cannot verify a statement of absence. Recorded for the U4 evaluation; proposed as P-2. F-3: LIMIT_REACHED is shown before a permitted call of the same model message, as BR-U3-54 says; proposed as P-3. F-4: with a limit of 1 the step said 'The limit of 1 steps'; fixed within the design in steps.py ('1 step'; the text for 10 unchanged), a test added, the full suite run again: 723 passed, ruff, format, and mypy clean. F-5: 10 of the 15 suggestions of the final answers were removed, each only for naming a fiscal year (BR-U2-46 drops any digit); proposed as P-4. F-6: the U2 limit note says 10 steps with a limit of 1; only tests and the live check use another limit; no change.
+
+(5) Proposed changes, not applied, for the workflow: P-1 prompt and retry hint on filed labels without quotation marks, or a U2 check that accepts the filed label of a cited figure (Xihe Xu; Chengcheng Chen for the U2 option); P-2 a prompt rule not to state that the reports lack something but to list it under not_found (Xihe Xu); P-3 LIMIT_REACHED after the permitted calls of the same message (Xihe Xu); P-4 year labels in suggestions (Chengcheng Chen, or Xihe Xu for the prompt).
+
+(6) Approvals. No approval of another member is recorded by this entry. G2 (U2 after UC-3, Chengcheng Chen), G3 (UC-4, Zheng Kang, Chengcheng Chen, Jiayi Luo), and G4 (RC-3, the team) are open. Nothing was committed or pushed, and U4 was not started."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service, Part 2 (Generation), Steps 1 to 13 of the plan and the authorized live check (code-generation rule Steps 10 to 13).
+
+---
+## Code Generation - U3 Agent and Question Service: Code Summary and Approval Prompt
+**Timestamp**: 2026-12-15T23:17:25Z
+**User Input**: "None in this entry. The work follows the instruction of Xihe Xu of 2026-12-15T22:09:40Z, logged above."
+**AI Response**: "Step 14 of the plan is done: aidlc-docs/construction/u3-agent-and-question-service/code/code-summary.md is created (the files, how U4 builds and calls the service, the details left to the code, the results of the checks, the real results of the live check per question, the problems F-1 to F-6 with their root causes, the proposals P-1 to P-4, and the state of every approval), aidlc-state.md is updated, and all 14 steps of the plan are marked. Approval prompt shown to Xihe Xu, in the standard form of the code-generation rule: '💻 Code Generation Complete - u3-agent-and-question-service', review the code in src/reporttrace/agent/ and tests/ and the summary in aidlc-docs/construction/u3-agent-and-question-service/code/; options 'Request Changes' or 'Continue to Next Stage' (approve the U3 Code Generation; the next unit is U4, which is not started). An approval of the code does not approve G2 (U2 after UC-3, Chengcheng Chen), G3 (UC-4, the other three owners of U0), G4 (RC-3, the team), or the proposals P-1 to P-4, and it does not authorize a commit or a push."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service, code-generation rule Step 14 (approval prompt logged before asking) and Step 15 (waiting for the explicit approval of Xihe Xu).
+
+---
+## Code Generation - U3 Agent and Question Service: Response to the Approval Prompt (Request Changes, UC-6)
+**Timestamp**: 2026-12-15T23:28:06Z
+**User Input**: "Request Changes — U3 Code Generation Review
+
+我已经审阅了 U3 的代码生成结果、离线测试以及真实 Cornell API 测试结果。
+
+目前整体架构和实现已经符合我的主要预期，但真实测试暴露出一些影响财务准确性、Agent 自主检索能力和用户体验的问题。
+
+在正式批准 U3 之前，我希望完成以下最后一轮优化和真实测试。
+
+一、批准实施 P-1 至 P-4 的 U3 范围内修改
+
+P-1：修正财务标签被误判为引用的问题。
+
+修改 System Prompt 和 retry prompt，要求模型在描述 financial figure 的 filed label 时不使用双引号。
+
+双引号仅用于引用具有对应 passage evidence 的财报原文。
+
+确保正确的财务陈述不会因为标签格式被错误删除，同时保留严格的原文引用验证规则。
+
+P-2：禁止未经验证的信息缺失声明。
+
+当 Agent 没有检索到相关信息时，不允许直接声称公司没有披露该信息，或者财报没有解释相关原因。
+
+应明确表达当前检索到的证据不足，并将具体缺失的信息列入 not_found。
+
+P-3：优化执行步骤的显示顺序。
+
+当同一批工具调用中部分调用被允许、部分调用因预算不足被拦截时，先展示实际允许执行的工具步骤，再展示 LIMIT_REACHED 提示。
+
+保证用户看到的执行顺序具有清晰的逻辑。
+
+P-4：优化后续建议问题。
+
+修改 System Prompt，明确要求 suggestions 不包含数字、财年编号和引号。
+
+可以使用 the selected fiscal year、the previous year、the selected reports 等表达。
+
+确保建议问题具有实际分析价值，并尽可能保留与当前问题相关的有效建议。
+
+以上优先通过 U3 修改完成，暂时不要直接修改 U2 已批准的验证规则。
+
+二、重点增强 Agent 的自主检索和纠错能力
+
+这是本次优化最重要的部分。
+
+目前 Agent 在部分问题中虽然通过了 AnswerChecker，但没有真正完整地回答用户的问题。
+
+请增强 Agent 的 evidence sufficiency assessment，让它在生成最终答案之前检查：
+
+- 当前证据是否真正对应用户询问的财务指标。
+- 当前证据是否足以回答问题的全部内容。
+- 是否仍有必要使用其他工具补充证据。
+- 是否存在更准确的财报章节或原始财务报表可以检索。
+- 验证失败后是否需要重新获取证据，而不仅仅是修改答案措辞。
+
+当第一次检索无法解决问题时，Agent 应根据实际结果主动调整检索策略，包括：
+
+- 使用更准确的财务专业术语重新搜索。
+- 使用相关同义词和替代性表达。
+- 从向量检索切换到 read_section。
+- 检索财务报表正文和相关 Notes。
+- 结合已经获得的证据决定下一步操作。
+
+不要为特定公司或测试问题硬编码答案、Evidence ID 或固定工具调用顺序。
+
+三、针对 Walmart 的财务准确性问题进行修复
+
+用户问题：
+
+What was Walmart's total revenue in FY2025?
+
+目前 Agent 返回了 $674.538 billion，并在第二次尝试中修改了指标名称，但用户实际询问的 Total Revenues 仍然没有得到回答。
+
+我已经核对了本地数据库。
+
+WMT-FY2025-ITEM8-0009 中明确包含：
+
+- Net Sales = $674,538 million
+- Membership and Other Income = $6,447 million
+- Total Revenues = $680,985 million
+
+当 find_financial_data 返回的指标无法完全匹配用户请求时，Agent 应进一步检索原始财务报表，包括 Consolidated Statements of Income，并根据 FR-6.5 使用具有准确引用的财报原文数字。
+
+请确保 Agent 能够区分 Net Sales 和 Total Revenues，并尽可能通过自主检索找到正确答案。
+
+如果仍然无法获得对应证据，应明确将 Total Revenues 列入 not_found。
+
+不能仅通过修改财务指标名称来使答案通过检查。
+
+四、针对 NVIDIA 的拆股和多轮追问进行优化
+
+FY2025 报告实际包含股票拆分说明，相关证据位于：
+
+- NVDA-FY2025-ITEM5-0000
+- NVDA-FY2025-I15N1-0000
+
+当 Agent 发现同一财年的 EPS 在不同报告中出现明显差异时，应主动考虑可能存在的原因，例如：
+
+- Stock split
+- Share adjustment
+- Retrospective adjustment
+- Restatement
+- Reclassification
+
+如果第一次检索结果缺乏相关性，应调整搜索关键词或检索相关财务报表附注。
+
+请确保 Agent 能够结合历史对话和新增证据解释差异。
+
+所有关于拆股、重述和财务调整的解释必须有真实来源支持。
+
+继续遵守 FR-6.3 和 D1，不要擅自启用 RC-1。
+
+五、补充真实 calculate 工具测试
+
+此前真实 API 测试没有覆盖 calculate，因此必须增加至少一个能够实际验证计算能力的问题。
+
+请使用以下真实用户问题：
+
+What percentage of Walmart's operating cash flow was spent on capital expenditures in FY2025? Show the calculation and cite both financial figures.
+
+本地数据库中的参考数据为：
+
+- Operating cash flow = $36,443 million
+- Capital expenditure = $23,783 million
+- Expected percentage ≈ 65.26%
+
+请确认 Agent 实际完成以下操作：
+
+1. 自主识别需要查询的两个财务指标。
+2. 使用 find_financial_data 获取原始数据。
+3. 使用 calculate 的 percent_of 操作进行计算。
+4. 展示正确的计算公式、操作数和单位。
+5. 提供两个原始财务数据的证据来源。
+6. 通过 AnswerChecker 验证。
+
+上述参考数据仅用于测试验收，不得写入生产环境的 System Prompt 或业务代码。
+
+六、优化工具调用预算和比较能力
+
+继续保持每个问题最多10次工具调用，两次尝试共享预算。
+
+当用户提出多年度、多指标的复杂问题时，优先完成用户最核心的分析任务，合理利用已有证据，并避免重复调用。
+
+检查之前 NVIDIA 跨年度问题中只执行两次财务查询的行为是否满足 FR-5.1 和 BR-U3-73。
+
+确保在需要逐年检索的比较场景中，每个选定年份都得到适当的证据支持。
+
+不得为了降低工具调用次数而牺牲必要的财务准确性。
+
+七、补充 Regression Tests 和真实运行
+
+针对本次发现的问题增加自动化回归测试，特别覆盖：
+
+- Filed label 与原文引用的区别。
+- 财务指标不匹配后的补充检索。
+- 检索失败后调整搜索策略。
+- 未找到证据时的诚实回答。
+- 拆股原因的多轮追问。
+- calculate 的实际调用。
+- 工具调用预算和步骤显示顺序。
+- 用户建议问题的有效性。
+
+修改完成后重新运行：
+
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src
+uv run pytest
+
+同时，我授权进行第二轮真实 Cornell API 测试。
+
+上一轮已经使用15次模型调用，本轮最多再使用15次，包括所有重试，确保两轮累计不超过30次。
+
+优先测试：
+
+1. Walmart FY2025 Total Revenues。
+2. Walmart Capital Expenditure / Operating Cash Flow。
+3. NVIDIA EPS 差异及拆股原因。
+
+继续使用现有 data/live-check 测试库，不需要重新构建整个数据库或重复生成 embeddings。
+
+如果模型调用预算不足，请保留真实测试记录并明确说明未完成的测试，不要自动增加预算。
+
+八、最终验收与 Workflow
+
+请按照现有 AI-DLC workflow 记录本次 Request Changes，同步更新受到影响的 U3 Functional Design、Business Rules、Code Generation Plan、Code Summary 和 audit.md。
+
+对于本次明确提出的 U3 修改，我同意按照变更流程实施。
+
+不要擅自修改其他单元的已批准内容，也不要代替其他成员记录 G2、G3、G4 的审批。
+
+尤其需要保证实际开发顺序和审批状态被如实记录。
+
+完成后，以表格形式向我展示：
+
+- 修改前后的问题对比。
+- 每项修改的实际效果。
+- 真实用户问题及最终回答。
+- 完整工具调用过程。
+- 证据来源与财务准确性。
+- AnswerChecker 验证结果。
+- 响应时间及 Token 消耗。
+- 完整自动化测试结果。
+- 仍然存在的限制和待审批事项。
+
+本次优化以解决实际运行中发现的问题为主，不需要增加其他无关功能或进行大规模架构重构。
+
+完成后停留在 U3 Code Generation 最终审批节点，等待我的确认。
+
+暂时不要进入 U4，不要自动 commit 或 push。"
+**AI Response**: "Logged before any other work. Reading of the response, recorded as the decision of Xihe Xu, owner of U3, and of nobody else: (1) 'Request Changes' on the U3 Code Generation; the code is not approved. (2) The proposals P-1 to P-4 are approved for their U3 part only and are applied as change request UC-6 of U3: the U3 system prompt and retry messages (business rules Sections 13 and 14) and BR-U3-54 (order of the LIMIT_REACHED step). No U2 rule, tool text, or check is changed. (3) Also in UC-6: the prompt asks the agent to judge whether its evidence is sufficient before it answers, to change its search strategy when a result does not help, to look in the financial statements and notes when a filed figure does not match the metric asked, and to look for the reason of a different value; a retry after a failed check may get new evidence. No company, answer, evidence ID, or reference number of the request is written into the prompt or the code; the reference data of the request are used only to judge the live results. (4) FR-5.1 and BR-U3-73 are checked against the run of question 2. (5) Regression tests for the eight areas named. (6) A second live round is authorized: at most 15 more model calls, retries included, so that both rounds stay within 30; priority Walmart total revenues, Walmart capital expenditure and operating cash flow, NVIDIA EPS and the stock split; the library in data/live-check is reused; the budget is not raised. (7) The changes are recorded in the U3 design, the business rules, the plan, the code summary, and audit.md. G2, G3, and G4 stay open and are not recorded as approved. No U4, no commit, no push."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service: code-generation rule Step 15, the user requests changes; change request UC-6 of U3 starts.
+
+---
+## Code Generation - U3 Agent and Question Service: Change Request UC-6 Applied and Real Results of the Second Live Check
+**Timestamp**: 2026-12-15T23:51:00Z
+**User Input**: "None in this entry. The work follows the Request Changes of Xihe Xu of 2026-12-15T23:28:06Z, logged above."
+**AI Response**: "Change request UC-6 was carried out inside U3 as Steps 15 to 21 of the plan, each marked in aidlc-docs/construction/plans/u3-agent-and-question-service-code-generation-plan.md (new Section 11).
+
+(1) Offline facts first, with no model call (live-check library, local embeddings). The Walmart FY2025 cash-flow figures exist (WMT-FIG-OCF-FY2025-R2025, 36,443,000,000 USD; WMT-FIG-CAPEX-FY2025-R2025, 23,783,000,000 USD). Searches for total revenues do not return the income statement; read_section of Item 8 (15 passages) returns WMT-FY2025-ITEM8-0009. The U2 check accepts total revenues quoted as '680,985, in millions of dollars' and refuses '$680,985 million'; it refuses a calculation sentence with 'x 100' or with amounts in parentheses. A search for stock split in the NVIDIA FY2025 report returns NVDA-FY2025-ITEM5-0000 and NVDA-FY2025-I15N1-0000. In LangGraph 1.3.3 the tools node sends one update for each call after it ends, and the limit update comes before the allowed calls of the same message run.
+
+(2) Code. service.py (P-3): the records of blocked calls and the LIMIT_REACHED step are held until the allowed calls of the same model message have run, and are released then; there are fallbacks before the next model update, at the end of an attempt, when the question ends, and in finish for a cancelled question. prompts.py: P-1 (filed labels and line-item names without quotation marks), P-2 (no claim that the reports do not disclose or explain something; the evidence found does not show it, and not_found), and P-4 (suggestions without digits, fiscal-year labels, or quotation marks). Also: the check of the evidence before the answer; retrieval that adapts (precise terms, read_section, the financial statements and notes, a figure that does not match the question is looked for in the statements and never renamed); the cause of a difference between reports searched by name and cited; how numbers are written; the facts-block line asking for a search of each year in a comparison; three retry hints; and, when calls are left, a retry line asking for better evidence. No company, evidence ID, or value of the live check is in the prompt or the code. No file of U0, U1, U2, or U4 changed; no rule of U2 changed; RC-1 not applied (USE_MOST_RECENT_REPORT is False); FR-3.3 (10 calls shared by both attempts) unchanged.
+
+(3) Tests. UT-P3 updated. UT-P7 to UT-P9 added (4 tests): the UC-6 rules, no company, ID, or reference value in the prompt, the facts-block line, and the hints. IT-23 and IT-31 now assert the full order of the log and the steps. tests/integration/test_question_service_uc6.py is new, with IT-35 to IT-43 (9 tests): the step order of a partly blocked message; the held step when an allowed call fails; the second guard; a filed label in quotation marks corrected; wrong_metric followed by a read of Item 8 and a quoted total; a change of search; an honest gap with suggestions; a follow-up that finds a stock split; and a real percent_of calculation. No test was deleted or skipped.
+
+(4) Checks, 2026-12-15T23:47:38Z. ruff check: All checks passed. ruff format --check: 100 files already formatted. mypy src: Success, no issues found in 41 source files. pytest: 736 passed, none skipped or xfail; coverage 98% (prompts.py 100%, service.py 98%).
+
+(5) Second live check, as authorized (at most 15 more model calls, retries included). uv run python -m reporttrace.agent.live_check --confirm-live with a cases file and --max-model-calls 15, from 2026-12-15T23:44:26Z to 23:44:51Z, on data/live-check with local embeddings and openai.gpt-4o through the Cornell API, with no rebuild and no new embedding.
+Q1 'What was Walmart's total revenue in FY2025?': find_financial_data(revenue) gave WMT-FIG-REV-FY2025-R2025, then read_section(Item 8) found WMT-FY2025-ITEM8-0009. The agent then requested a difference calculation that the question did not ask for: two calculate calls failed with UNSUPPORTED_OPERAND, and the same call was sent again four times (REPEATED_CALL), with one more blocked at the limit; one search for total revenues ran. Attempt 1 wrote 'Walmart's total revenues for FY2025 were $680.985 billion' with quoted text '$680.985 billion'; the check refused the sentence (unsupported_number) and the figure row (unsupported_figure), although the same answer held a correct quote, 'Total revenues 680,985 648,125 611,289'. Attempt 2 had no calls left and left the total out. Shown: 'The company also filed a revenue figure of $674.538 billion under the label Revenue from Contract with Customer, Excluding Assessed Tax for FY2025.', the figure row with the filed label, the general gap line (the topic held a year), the limit note, and 1 suggestion; 2 suggestions were removed for 'FY2025'. 13 model calls, 6 tool calls run, 4 repeated, 1 blocked, budget 10 of 10, 20.8 s, 131,755 tokens in, 1,012 out. The filed label was written without quotation marks and passed (P-1).
+Q2 'What percentage of Walmart's operating cash flow was spent on capital expenditures in FY2025? Show the calculation and cite both financial figures.': both look-ups in one message, then calculate(percent_of, [23783000000, 36443000000], [WMT-FIG-CAPEX-FY2025-R2025, WMT-FIG-OCF-FY2025-R2025]) gave CALC-001 = 65.2608...%. The budget guard of the live check refused the third model call (BudgetUsedUp), so the service returned MODEL_ERROR; this was not an API failure. 2 model calls, 3 tool calls, 3.0 s, 9,452 tokens in, 131 out.
+Q3 and Q4 (NVIDIA diluted EPS FY2024 to FY2025 and the follow-up on the reason) were not run: the budget was used up.
+Totals: 15 model calls, 0 retries of the API client, 1 refused beyond the budget; 141,207 tokens in, 1,143 out. Both checks together used 30 of the 30 authorized calls. The budget was not raised. The run log and the printed output hold no API key, base URL, SEC contact, or Bearer value (checked as booleans).
+
+(6) New problems, not fixed: F-7, unneeded calculations and repeats of a refused call took 7 of the 10 counted calls; F-8, a table number written with a converted scale, then left out; F-9 (U2), calculate cannot use a table number whose scale stands only in the heading, and its message suggests a form that it refuses; F-10, a gap topic with a year becomes the general gap line; F-11, 2 of 3 suggestions still named a fiscal year; F-12, a full read of Item 8 makes each later call of the question about 10,000 to 12,600 input tokens. Proposals, not applied: P-5 to P-7 (U3 prompt and hints; Xihe Xu), P-8 (U2 calculate; Chengcheng Chen), P-9 (a third live check with a new budget; Xihe Xu).
+
+(7) Records. Business rules: Sections 9, 13.1, 13.2, 14.1, BR-U3-54, and the new Section 18 (BR-U3-89 to BR-U3-97, facts checked, FR-5.1 and BR-U3-73 for the first NVIDIA comparison, which were not met). Business logic model: the stream rows, UT-P7 to UT-P9, IT-35 to IT-43, the scenarios. Plan: Section 11. Code summary: Section 10 and the row of P-1 to P-4 in Section 9. aidlc-state.md. No approval of another member is recorded; G2, G3, and G4 stay open. Nothing was committed or pushed, and U4 was not started."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service: change request UC-6 (Steps 15 to 21 of the plan), the regression tests, and the authorized second live check.
+
+---
+## Code Generation - U3 Agent and Question Service: Approval Prompt After UC-6
+**Timestamp**: 2026-12-15T23:51:07Z
+**User Input**: "None in this entry. The work follows the Request Changes of Xihe Xu of 2026-12-15T23:28:06Z, logged above."
+**AI Response**: "Approval prompt shown to Xihe Xu, in the standard form of the code-generation rule: '💻 Code Generation Complete - u3-agent-and-question-service'. Review the code in src/reporttrace/agent/ and tests/, and the summary in aidlc-docs/construction/u3-agent-and-question-service/code/code-summary.md (Section 10 for UC-6). Two options: '🔧 Request Changes' or '✅ Continue to Next Stage'. The report before the prompt says that the second live check answered 1 of 4 questions and did not show total revenues, that the cash-flow answer and the two NVIDIA questions were not measured because the 30 authorized calls are used, and that P-5 to P-9 are proposed and not applied. Continuing would approve the U3 Code Generation only; it would not approve G2, G3, or G4 and would not authorize a commit, a push, or another live check."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service: code-generation rule Step 14 (approval prompt logged before asking) and Step 15 (waiting for the explicit approval of Xihe Xu).
+
+---
+## Code Generation - U3 Agent and Question Service: Response to the Approval Prompt After UC-6 (Request Changes, UC-7)
+**Timestamp**: 2026-12-16T00:34:15Z
+**User Input**: "Request Changes — Final U3 Optimization and Acceptance Review
+
+我已经检查了 UC-6 修改后的 U3 实现。目前整体架构、模块划分、工具集成和自动化测试已经基本满足要求。
+
+在正式批准 U3 并交接给 U4 之前，请完成最后一轮针对性优化。本轮不增加新的产品功能，也不进行大规模架构重构。
+
+一、同意实施 P-5、P-6 和 P-7
+
+1. Agent 只执行用户问题真正需要的计算。
+
+对于单纯查询某个财务指标的问题，如果已经获取了充分的直接证据，应停止不必要的计算和重复检索。
+
+收到 REPEATED_CALL 后，应复用已有证据、调整检索策略或者直接生成答案，避免重复提交相同的无效请求。
+
+2. 优化财务表格数字的引用方式。
+
+当财务数字来自报告正文或表格时，必须按照原始表格中的数字格式进行引用。
+
+如果单位只出现在表头，应保留数字的原始写法，并在回答中明确说明单位和数量级。
+
+当 unsupported_number 或 unsupported_figure 发生时，第二次尝试应优先利用已经找到的原始表格证据修正数字格式，而不是直接删除用户真正需要的财务指标。
+
+3. 优化 not_found 和 suggestions 的生成。
+
+使用不包含具体年份数字和引号的自然语言表达，例如 the selected fiscal year、the previous fiscal year 和 total revenues。
+
+确保缺口说明能够准确指出尚未获得的信息，避免退化为没有实际意义的通用提示。
+
+二、修复工具调用预算的动态更新问题
+
+目前 service.py 第421行使用每次 attempt 开始时的 run_limit 构建 System Prompt，导致同一次 attempt 内模型看到的剩余工具调用次数没有动态更新。
+
+离线测试发现，当初始预算为2次时，模型在连续调用两次工具后，仍然收到剩余2次的提示。
+
+请使用 ToolGateState.remaining() 或等效方式，在每次模型请求之前动态更新剩余预算。
+
+当剩余预算为0时，确保模型能够直接利用现有证据生成结构化答案。
+
+保留两次尝试共享10次调用预算的规则，并正确区分预算耗尽和实际发生调用拦截的情况。
+
+增加预算从2到1再到0的回归测试。
+
+三、修复重复调用判断中的 Evidence ID 大小写问题
+
+目前 middleware.py 中的 _normalise() 会对所有字符串执行 casefold。
+
+这会导致模型第一次使用错误的小写 Evidence ID 后，即使第二次修正为正确的大写 ID，也可能被判断为 REPEATED_CALL。
+
+请对不同类型的参数采用适当的标准化策略。
+
+- 普通搜索文本可以进行合理的大小写和空格标准化。
+- Evidence ID、Figure ID、Calculation ID 以及 operand_sources 必须保留与实际证据记录一致的精确值。
+- 修正错误 ID 后的有效计算应该允许重新执行。
+
+增加相应的 regression test，确保修改后的正确请求能够成功计算。
+
+四、加强财务表格的语义准确性
+
+独立审查发现，当前 AnswerChecker 可能接受同一个 passage 中属于其他财务指标或者其他年份的数字。
+
+以 WMT-FY2025-ITEM8-0009 为例：
+
+FY2025 Total Revenues = 680,985 million
+FY2024 Total Revenues = 648,125 million
+FY2025 Net Sales = 674,538 million
+FY2025 Cost of Sales = 511,753 million
+
+当前后三个数字也可能被错误标记为 FY2025 Total Revenues 并通过验证。
+
+请在 U3 范围内加强财务表格理解和证据选择规则，要求模型在引用表格数字之前同时确认：
+
+- Financial metric
+- Row label
+- Fiscal year column
+- Unit and scale
+- Source filing
+
+针对上述四种情况建立正向和反向测试。
+
+对于需要修改 U2 AnswerChecker 或 calculate 才能彻底解决的问题，包括 P-8，请单独记录 change request，明确影响范围和建议方案，提交给 U2 负责人确认。
+
+不要通过放宽现有验证标准来使错误答案通过。
+
+五、优化 Token 使用效率
+
+第二轮真实测试中，一个 Walmart 总收入问题使用了131,755个输入 Token，明显存在重复处理大量上下文的问题。
+
+请在不损害证据完整性和可追溯性的前提下，优化同一问题内工具结果的重复传递。
+
+重点考虑：
+
+- 避免重复读取已经获得的完整章节。
+- 减少无意义的重复模型调用。
+- 优先使用已经找到的相关表格和段落。
+- 在修正答案时提供与失败项相关的证据、原始数字和引用ID。
+
+不要引入额外的摘要模型或改变已经批准的整体 Agent 架构。
+
+六、最终测试与验收
+
+本次先进行完整的离线回归测试，使用现有真实本地数据库的只读副本、RecordingFakeModel、真实工具和 AnswerChecker 验证完整流程。
+
+必须覆盖：
+
+1. Walmart FY2025 Total Revenues 正确引用和展示。
+2. Walmart Capex / Operating Cash Flow 正确计算并展示65.26%左右的结果。
+3. NVIDIA 拆股及其多轮追问。
+4. 财务表格中错误指标和错误年份的反向测试。
+5. 动态工具调用预算更新。
+6. Evidence ID 修正后的合理重试。
+7. 对不可回答问题的诚实处理。
+8. 多年度问题的逐年检索。
+
+禁止在生产代码和 System Prompt 中硬编码测试公司的答案、金额或 Evidence ID。
+
+完成后重新运行：
+
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src
+uv run pytest
+
+目前已有的30次真实模型调用额度已经用完，本轮暂时不要增加任何付费 API 调用。
+
+七、准备 U4 交接
+
+完成上述修改后，请按照 AI-DLC workflow 更新相关设计文档、Code Generation Plan、Code Summary、audit.md 和 aidlc-state.md。
+
+同时整理一份简洁的 U4 Integration Handoff，明确以下内容：
+
+- QuestionService 的初始化方式和依赖。
+- ask() 和 clear() 的调用方法。
+- Agent 输入输出的数据结构。
+- StepEvent、AnswerEvent 和 ErrorEvent 的处理方式。
+- 财务数字和证据卡片的展示要求。
+- Conversation ID 和 Selection 的管理方式。
+- 已知限制、未批准的变更以及 U4 需要注意的问题。
+
+交接说明放在现有 Code Summary 中，避免产生重复的设计文档。
+
+如实保留 G2、G3、G4 的审批状态，不要代替其他成员批准。
+
+完成后告诉我 U3 是否已经满足最终审批条件，并列出仍然需要团队处理的问题。
+
+本轮结束后停留在 U3 最终审批节点，不要自动进入 U4，不要自动 commit 或 push。"
+**AI Response**: "Read as Request Changes: the U3 code is not approved. The message arrived twice with the same text (the first turn was interrupted), and it is logged once. The changes are carried out as change request UC-7 of U3. (1) P-5, P-6, and P-7 are approved by Xihe Xu and applied in the U3 prompt and retry message. (2) The remaining tool calls are given to the model before each model request, from the counter of the gate; the limit of 10 calls shared by both attempts stays, and a used-up budget stays distinct from a blocked call. (3) The key of a repeated call keeps IDs and operand sources exact; only free text is folded. (4) Table rules are added in U3 (metric, row label, fiscal-year column, unit and scale, source filing), with positive and negative tests for the four named cells; what needs a change of the U2 answer check or of calculate, including P-8, is written as a separate change request for the owner of U2 and is not applied. No check is weakened. (5) Token use within one question is reduced without a summary model and without a change of the agent architecture. (6) The acceptance tests are offline: a read-only copy of the real local library, the recording fake model, the real tools, and the real answer check; no paid API call is made in this round. (7) The design documents, the plan, the code summary with a U4 integration handoff, aidlc-state.md, and audit.md are updated. G2, G3, and G4 stay open and are not recorded as approved. No U4, no commit, no push."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service: code-generation rule Step 15, the user requests changes again; change request UC-7 of U3 starts. The session model was set to claude-fable-5-2 by the user before this message.
+
+---
+## Code Generation - U3 Agent and Question Service: Change Request UC-7 Applied and Real Results of the Offline Acceptance
+**Timestamp**: 2026-12-16T01:33:00Z
+**User Input**: "None in this entry. The work follows the Request Changes of Xihe Xu of 2026-12-16T00:34:15Z, logged above."
+**AI Response**: "Change request UC-7 was carried out inside U3 as Steps 22 to 30 of the plan, each marked in aidlc-docs/construction/plans/u3-agent-and-question-service-code-generation-plan.md (new Section 12). No paid model call was made: the 30 authorized calls were used before this change.
+
+(1) Offline facts first. The record of the second live check: 13 model calls and 131,755 input tokens for one question, with 7 of 10 counted calls spent on a calculation that was not asked for and repeats of it. On a read-only copy of the live-check library, the answer check of U2 alone accepts total revenues of FY2024 (648,125), net sales (674,538), and cost of sales (511,753) of the Walmart FY2025 income statement as total revenues of FY2025, and it accepts total revenues of 680,985 'in thousands of dollars' and 'in billions of euros'.
+
+(2) Code, all in src/reporttrace/agent/. middleware.py: the IDs in operand_sources are compared exactly, so a calculation with a corrected ID runs (BR-U3-98); AnswerAtLimitMiddleware renders the system message before every model request with ToolGateState.remaining() (BR-U3-99); a budget that is used up shows no limit note, and only a call asked for after it is blocked and noted (BR-U3-100); after two refused repeats in an attempt the tools are taken out, and the log holds 'repeat stop used' (BR-U3-101); a passage is written out once in a request, while the thread and the evidence keep the full text (BR-U3-102). factory.py: build_agent takes the renderer of the prompt. tables.py (new): reads the rows, the fiscal years of the columns, and the scale note of a table in a passage; the table guard adds table_wrong_row, table_wrong_year, and table_wrong_scale to the result of the answer check and removes none (BR-U3-103, BR-U3-104, BR-U3-110); it gives the rows of a failed item for the retry message (BR-U3-105). wording.py (new): year numbers in gap topics, topics, and suggestions are written in words by the selection (BR-U3-106). prompts.py: P-5, P-6, P-7, the five things confirmed for a table number, new hints, and a retry message with the table rows and without a number of calls (BR-U3-107 to BR-U3-109). service.py: the check runs the plain wording, the answer check of U2, then the table guard. Still five middleware in the order of BR-U3-12, one agent, four tools, no model for summaries, and 10 calls for a question. The scale rule BR-U3-110 was added after a first run of the checks (846 passed at 01:13Z), when an offline probe showed that a wrong scale word after a table number passed every check.
+
+(3) Tests. 126 new tests: test_tables.py (UT-T1 to UT-T10, 55), test_wording.py (UT-W1 to UT-W3, 21), UT-M13 to UT-M17 and UT-P10 to UT-P13 (15), tests/integration/test_question_service_uc7.py (IT-44 to IT-55, 16), and tests/acceptance/ (AT-1 to AT-10, 19). 15 older tests asserted a text or a behaviour that the change replaces on purpose; their assertions were updated to the new behaviour. No test was deleted or skipped, and no check was made weaker.
+
+(4) Offline acceptance on a read-only copy of the real local library (data/live-check), with the recording fake model, the real tools, the real index with local embeddings, and the real answer check: 19 passed, with no model call and no network call. Walmart FY2025 total revenues 680,985 are quoted from WMT-FY2025-ITEM8-0009 and shown beside the filed figure; capital expenditure over operating cash flow is calculated and stated as 65.26%; the NVIDIA follow-up finds the stock split in NVDA-FY2025-I15N1-0000 and quotes it; a wrong metric, a wrong year, and a wrong scale of the income statement are refused and corrected from the row, or never shown; the facts line goes 2, 1, none; a calculation runs after its evidence ID is corrected; a request for advice and a fact that the reports do not hold are handled honestly; a question about two years searches each year; a loop of repeats ends after two refusals.
+
+(5) Checks on the final tree, 2026-12-16T01:28Z. ruff check: All checks passed. ruff format --check: 109 files already formatted. mypy src: Success, no issues found in 43 source files. pytest: 862 passed, none skipped or xfail; coverage 99% (tables.py, wording.py, prompts.py, and factory.py 100%, middleware.py 99%, service.py 98%). Where the local library does not exist, the acceptance folder is not collected and the count is 843. A scan of src/reporttrace/agent finds no company, amount, or evidence ID of the tests. USE_MOST_RECENT_REPORT is False. No file of U0, U1, or U2 was changed for UC-7.
+
+(6) Token use. Estimated from the record, not measured with the real model: with the same behaviour of the model the loop ends at the 7th request instead of the 12th, which gives about 64,000 to 75,000 input tokens instead of 131,755; a question that follows the direct path takes about 21,000. Measured offline in characters: a passage written once saves about 8% of the tool results in the measured case. The fixed prompt grew by 2,737 characters (13,238 to 15,975), which is sent with every request.
+
+(7) Not done and not shown. What the real model does with the rules of UC-7 is not measured. The table guard is conservative and says nothing where the passage does not decide (business rules Section 19.3). Change request UC-8 for Chengcheng Chen (calculate with a table number whose scale stands only in the heading, which is P-8; the row, column, and scale of a table number in the answer check) is written in Section 11.7 of the code summary; it is proposed, not approved, and not applied, and no file of U2 was changed. P-9 (a third live check) is not authorized.
+
+(8) Records. Business rules: BR-U3-9, BR-U3-69, Sections 13.1, 13.2, 14.1, and the new Section 19 (BR-U3-98 to BR-U3-110, facts checked, limits). Business logic model: Sections 2, 3.1, 5, 6, 13, 15, and the new Section 13.4. Plan: Section 12. Code summary: Section 11, with the results, the offline acceptance, the token figures, UC-8, the U4 integration handoff (11.8), and the state of the approvals (11.9). aidlc-state.md. No approval of another member is recorded; G2, G3, and G4 stay open. Nothing was committed or pushed, and U4 was not started."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service: change request UC-7 (Steps 22 to 30 of the plan), the regression tests, and the offline acceptance on a read-only copy of the real local library. No paid API call.
+
+---
+## Code Generation - U3 Agent and Question Service: Approval Prompt After UC-7
+**Timestamp**: 2026-12-16T01:33:30Z
+**User Input**: "None in this entry. The work follows the Request Changes of Xihe Xu of 2026-12-16T00:34:15Z, logged above."
+**AI Response**: "Approval prompt shown to Xihe Xu, in the standard form of the code-generation rule: '💻 Code Generation Complete - u3-agent-and-question-service'. Review the code in src/reporttrace/agent/ and tests/, and the summary in aidlc-docs/construction/u3-agent-and-question-service/code/code-summary.md (Section 11 for UC-7). Two options: '🔧 Request Changes' or '✅ Continue to Next Stage'. The report before the prompt says that the conditions of the request for this round are met offline (the four checks pass, 862 tests, the 8 acceptance points on a read-only copy of the real library), that the behaviour of the real model with the new rules is not measured because no model call was authorized, and that these items stay with the team: G2, G3, G4, UC-8 for the owner of U2, RC-1, UC-2, RC-2, a possible third live check, the commit and push, and U4. Continuing means that Xihe Xu approves the U3 Code Generation; it records no approval of another member. The work stops at this prompt: no U4, no commit, no push."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service: code-generation rule Step 14 (approval prompt logged before asking) and Step 15 (waiting for the explicit approval of Xihe Xu).
+
+---
+## Code Generation - U3 Agent and Question Service: Approval by Xihe Xu; Request to Begin U4 With a Change of Its Owner
+**Timestamp**: 2026-12-16T02:05:05Z
+**User Input**: "Approve U3 and Begin U4 — Complete Product Design and Development
+
+一、正式批准 U3 Code Generation
+
+作为 Xihe Xu，我正式批准经过 UC-6 和 UC-7 修改后的
+U3 Agent and Question Service Code Generation。
+
+我认可当前 U3 的整体架构、Agent 自主决策机制、RAG 检索、
+工具调用、财务数据验证、多轮对话、错误处理和测试结果。
+
+目前 862 个自动化测试全部通过，覆盖率 99%。
+UC-7 后真实模型的表现保留到后续正式评测阶段验证。
+
+请按照现有 AI-DLC workflow：
+
+- 将我的审批原文完整记录到 audit.md。
+- 更新 aidlc-state.md 和相关阶段记录。
+- 保留所有历史决策、修改记录和已知限制。
+- 不要代替其他成员批准 G2、G3、G4 或其他变更。
+- 不要自行增加付费 API 调用额度。
+
+二、开始 U4 的完整工作
+
+接下来由我 Xihe Xu 接手 U4 的全部内容，包括：
+
+C11 — FastAPI Backend
+C12 — Streamlit Web Application
+C13 — Evaluation System
+C14 — Application Launcher
+
+请按照现有项目流程记录负责人调整，并处理需要团队确认的事项。
+
+继续已有的 AI-DLC workflow，不要创建新的 workflow。
+按照 Functional Design、Code Generation Planning、
+Code Generation、Testing 和 Review 的顺序推进。
+
+首先检查所有尚未完成的审批要求。在满足阶段条件后正式进入
+U4 Functional Design。不要因为某一项待确认就停止所有
+能够独立推进的设计准备工作。
+
+本次的目标是完成整个 ReportTrace 产品的最终应用层设计，
+为实际开发、系统集成、课程验收和 Product Demo 做好准备。
+
+三、全面检查已有架构
+
+开始设计前，请完整阅读并核对：
+
+- CLAUDE.md
+- vision.md
+- tech-env.md
+- aidlc-docs/aidlc-state.md
+- aidlc-docs/audit.md
+- requirements.md
+- stories.md
+- execution-plan.md
+- application-design.md
+- component-methods.md
+- component-dependency.md
+- components.md
+- services.md
+- unit-of-work.md
+- unit-of-work-story-map.md
+- U0、U1、U2、U3 的全部最新设计文档及 Code Summary
+- U3 Code Summary Section 11.8 — U4 Integration Handoff
+- 当前本地实际代码、数据结构及测试
+
+特别检查各模块实际接口与设计文档是否一致。
+
+保持现有核心技术架构：
+
+- Python 3.12
+- uv
+- FastAPI
+- Streamlit
+- LangChain create_agent
+- GPT-4o through Cornell API
+- Agentic RAG
+- SQLite
+- Chroma
+- Pydantic
+- Four existing financial research tools
+- Existing AnswerChecker
+- Existing QuestionService
+
+U4 必须充分复用已有模块，不重复实现 U1、U2、U3 的逻辑，
+不创建第二个 Agent，不绕过现有的答案验证机制。
+
+四、产品定位与整体设计理念
+
+我希望将 ReportTrace 打造成一个专业的：
+
+AI-Powered Financial Research Workspace
+
+用户能够在同一个网页中完成：
+
+- 选择公司和年报
+- 阅读完整的 Form 10-K
+- 向 AI 提出财务及经营相关问题
+- 比较不同财年的表现
+- 查看 AI 实际执行的研究步骤
+- 核实每一个回答的原始证据
+- 查看财务计算过程及数据来源
+
+产品最重要的价值是 Answer Traceability、
+Financial Accuracy 和 Explainability。
+
+请将 Interactive Evidence Linking 作为本次 U4 设计
+最重要的创新功能之一。
+
+五、网页整体布局
+
+请重点参考我上传的手绘草图。
+
+采用专业的三栏式 Financial Research Workspace。
+
+默认桌面端布局比例：
+
+左侧 20% — Report Library
+中间 45% — Document Viewer
+右侧 35% — AI Research Assistant
+
+可根据屏幕尺寸和财务表格可读性进行合理调整。
+
+顶部设置简洁的 Navigation Header，包括：
+
+- ReportTrace Logo 和产品名称
+- 当前公司名称及 Ticker
+- 当前选择的 Fiscal Years
+- Single-Year Mode / Comparison Mode
+- System Status
+
+尽可能充分利用屏幕空间。
+
+三个主要区域应支持独立滚动，减少整个页面上下移动。
+允许折叠年报列表或扩大文档和聊天区域。
+
+六、左侧设计 — Report Library
+
+左侧作为公司的年报资料库。
+
+需要实现：
+
+1. 动态展示数据库中实际存在的公司。
+2. 支持通过公司名称和 Ticker 搜索。
+3. 每家公司可以展开查看不同财年的 10-K。
+4. 显示 Fiscal Year 和真实的 Fiscal Year End Date。
+5. 点击年报即可在中间区域打开。
+6. 按照最新财年优先排列。
+7. 支持选择同一家公司的 1 至 3 个财年。
+8. 支持选择不连续的年份。
+9. 使用 Checkbox 展示 AI 当前可以检索的报告。
+10. 清晰标识当前正在阅读的报告。
+11. 没有选择任何年份时，禁止发送问题。
+
+必须区分两个独立的状态：
+
+- Selected Reports：AI 可以使用的报告范围。
+- Active Document：用户正在阅读的报告。
+
+用户切换阅读的文档时，不应意外改变 AI 检索范围，
+也不应清空当前会话。
+
+只有在用户主动更改公司或者选中的财年时，
+才按照现有 FR-2.5 的规则重置 Agent 会话上下文。
+
+历史聊天仍然保留，并明确显示原回答对应的公司和年份。
+
+所有公司、年份和报告信息均来自真实后端数据，
+禁止硬编码演示数据。
+
+七、中间设计 — Document Viewer
+
+中间区域用于展示完整的年报原文。
+
+我希望用户获得接近专业 PDF Reader 的阅读体验。
+
+优先设计以下功能：
+
+- 完整年报展示
+- PDF 阅读体验
+- 上一页和下一页
+- 页码定位（适用于真实分页文件）
+- 放大和缩小
+- Fit to Width
+- 文档内关键词搜索
+- 10-K 章节目录导航
+- 财年标签页切换
+- 当前文档名称及财年
+- Open Original SEC Filing
+- 文档区域最大化
+- Evidence Highlighting
+- 返回之前的阅读位置
+
+目前 U1 的原始资料来自 SEC EDGAR HTML，
+本地不一定存在相应的 PDF 文件。
+
+请先检查真实数据和技术约束，评估以下方案：
+
+方案 A：
+使用经过核实、与 SEC Filing 完全匹配的本地官方 PDF。
+
+方案 B：
+在建库阶段将完整 HTML 年报转换为本地 PDF 阅读版本，
+明确标注为 Generated PDF，并保留原始 SEC Filing 链接。
+
+方案 C：
+使用本地完整 HTML 年报构建专业 Document Viewer，
+尽可能保留原始标题、表格、章节以及财务信息，
+提供接近 PDF Reader 的阅读体验。
+
+我希望优先实现真正的 PDF 阅读体验，但如果 PDF 会显著
+降低引用定位准确性、项目稳定性或违反现有技术约束，
+则优先保证原文阅读和证据定位功能可靠。
+
+请比较三种方案的实现成本、兼容性、证据定位准确性、
+跨平台表现及测试难度，然后向我推荐最佳方案。
+
+要求：
+
+- 保留现有 HTML、SQLite、Chroma 和 RAG 流程。
+- 阅读器不得改变原始财务数据。
+- 不增加用户上传 PDF 的功能。
+- 不采用第三方在线文档查看服务。
+- 不在问答过程中重新联网下载 SEC 年报。
+- 不引入 tech-env.md 禁止使用的库。
+- HTML 展示必须进行安全处理，禁止执行原始文档中的脚本。
+- 所有文档通过经过验证的 FastAPI 接口获取。
+- 如果需要新增依赖、接口或调整 U1，提出正式 Change Request。
+
+八、核心创新 — Interactive Evidence Linking
+
+这是整个产品最重要的交互设计要求。
+
+我希望 AI 回答与用户正在阅读的年报之间形成直接联动。
+
+用户点击 AI 回答中的 Citation 后：
+
+1. 自动识别该引用对应的公司、财年和来源报告。
+2. 中间 Document Viewer 自动打开正确的年报。
+3. 定位到对应的章节、段落或财务表格。
+4. 对引用的原文或财务数字进行高亮。
+5. 展示对应的 Evidence Card。
+6. 显示公司、财年、章节、来源和 SEC Filing Link。
+7. 提供查看上下文及复制证据的功能。
+8. 支持返回之前的阅读位置。
+
+这一过程应尽可能通过一次点击完成。
+
+点击引用仅改变阅读器当前展示的内容，
+不改变 Agent 的 Selection 或 Conversation ID。
+
+请分别设计以下三类证据的交互。
+
+A. Passage Evidence
+
+- 通过 Evidence ID 获取原文。
+- 高亮 AI 实际引用的句子。
+- 显示所属章节和财年。
+- 支持查看前后段落。
+- 支持复制原文和引用信息。
+
+B. Financial Figure Evidence
+
+- 显示 Filed Label。
+- 显示 Fiscal Year。
+- 显示 Value、Unit 和 Period。
+- 显示 Source Report。
+- 在能够可靠匹配时，定位到原始财务报表中的对应行和列。
+- 保留原始 SEC Filing 链接。
+
+C. Calculation Evidence
+
+- 展示计算公式。
+- 展示各个 Operand 和对应年份。
+- 展示计算结果。
+- 提供输入数字的来源追溯。
+- 支持从计算结果追溯到原始财务数据。
+
+请检查当前 U2 和 U3 接口是否提供了完整的信息。
+
+如果接口不足，请提出最小范围的变更方案。
+
+特别注意：
+
+- 不能仅凭数字相同就进行原文定位。
+- 必须核对公司、来源报告、财年、指标、单位和数量级。
+- 不得伪造页码、坐标、引用位置或高亮结果。
+- 无法可靠定位时，显示准确的 Evidence Card、章节和来源链接。
+- 不得为了展示效果而绕过 AnswerChecker。
+
+九、右侧设计 — AI Research Assistant
+
+采用现代 AI Chatbot 的交互形式。
+
+我希望：
+
+- AI 消息靠左。
+- 用户消息靠右。
+- 用户和 AI 具有明显不同的消息样式。
+- 聊天输入框固定在聊天区域底部。
+- 聊天记录可以独立滚动。
+- 支持多轮对话。
+- 支持上下文追问。
+- 支持 Clear Conversation。
+- 显示当前 AI 使用的公司和年份。
+- 提供可点击的 Suggested Questions。
+- 支持复制回答。
+- 对长回答提供良好的阅读体验。
+- 防止重复提交和并发请求。
+- 输入内容限制为 1 至 1000 个字符。
+
+所有正式用户界面、问题和回答均采用英文。
+
+AI 的回答必须继续遵循 FR-3.7 规定的四个部分和顺序：
+
+1. Answer
+2. Figures
+3. What the company says
+4. Not found in the reports
+
+Answer 使用清晰的自然语言段落和可点击引用。
+
+Figures 使用专业财务表格，展示指标、数值、单位、
+财年、来源报告和计算公式。
+
+What the company says 使用原文引用区域，
+每个 Quote 都可以点击并定位到中间阅读器。
+
+Not found in the reports 清晰说明证据缺失的部分，
+避免将数据故障误解为报告没有披露。
+
+必须保留 U3 的 notes、gaps、suggestions、scope、
+limit_reached 和真实错误信息。
+
+即使某部分没有内容，也按照已有需求正确展示。
+
+十、Agent Research Process
+
+充分展示项目的 Agentic AI 能力。
+
+利用 U3 已有的 StepEvent、AnswerEvent 和 ErrorEvent，
+设计可展开的 Research Steps / Agent Activity Timeline。
+
+用户提问后，可以看到真实执行的操作，例如：
+
+- Searching the FY2025 annual report
+- Reading Item 8 — Financial Statements
+- Retrieving operating cash flow
+- Retrieving capital expenditures
+- Calculating the percentage
+- Verifying citations and financial figures
+
+要求：
+
+- 每一步必须来自真实的 Agent 执行事件。
+- 使用现有 NDJSON Streaming Architecture。
+- 执行结束后保留完整步骤记录。
+- 必须能够区分正常执行、工具错误、重试及达到上限。
+- 不展示模型内部推理过程。
+- 不展示未经验证的答案草稿。
+- 不生成虚假的研究步骤或进度。
+
+Agent 仍然自主决定工具调用顺序。
+前端不应硬编码工作流程来替代 Agent 的决策能力。
+
+十一、多年度比较 — Comparison Mode
+
+当用户选择两个或三个财年时，自动进入 Comparison Mode。
+
+要求：
+
+- 中间阅读器允许快速切换不同财年的报告。
+- 右侧支持财务数字并排比较。
+- 展示不同年份的变化、相同点和独有信息。
+- 每个数字和陈述都具有对应年份的 Citation。
+- 支持展开 Comparison View，提高三年比较的可读性。
+- 点击不同年份的引用时定位到正确的来源报告。
+- 保留拆股、重述、财务口径差异和不可比提示。
+- 保留 U2 的 NOT_COMPARABLE 和 INCOMPATIBLE_UNITS 处理。
+
+前端不得自行计算增长率、修改数据、转换财务口径，
+或重新对已经格式化的数字进行四舍五入。
+
+十二、视觉设计与用户体验
+
+希望整个产品具有专业金融分析软件的设计质感。
+
+视觉方向：
+
+- White / Light Gray 作为主要背景。
+- Navy Blue 作为品牌色。
+- Teal 作为引用、证据和交互强调色。
+- 清晰的 Typography 和信息层级。
+- 财务数字右对齐，便于纵向比较。
+- 合理使用细边框、圆角、留白和简洁图标。
+- 文档阅读区域保持白色纸张质感。
+- 减少不必要的装饰、渐变和大面积卡片。
+- 避免默认 Streamlit 示例应用的视觉效果。
+
+优先适配 1440×900 和 1920×1080 的桌面环境，
+同时保证普通笔记本电脑拥有良好的使用体验。
+
+请设计完整的以下页面状态：
+
+1. Initial / Welcome State
+2. No Report Selected
+3. Single-Year Research
+4. Multi-Year Comparison
+5. Agent Processing
+6. Answer with Citations
+7. Evidence Highlighting
+8. No Evidence Found
+9. Backend Unavailable
+10. API or Library Error
+
+欢迎在不改变三个主要区域的基础上提出其他有价值的
+交互创新，并说明为什么值得实现。
+
+请评估 Streamlit 对上述交互的实际支持情况，
+未经批准不要更换现有前端框架。
+
+十三、FastAPI Backend
+
+完整设计并覆盖已有接口：
+
+GET /api/health
+GET /api/companies
+POST /api/questions
+DELETE /api/conversations/{conversation_id}
+GET /api/evidence/{evidence_id}
+GET /api/evidence/{evidence_id}/context
+GET /api/figures/{figure_id}
+
+评估是否需要新增以下接口：
+
+- Report Metadata
+- Full Document Retrieval
+- Report Section Navigation
+- Evidence Location Mapping
+- Calculation Source Retrieval
+
+新增接口先作为设计变更提案提出。
+
+要求：
+
+- 使用现有 QuestionService.ask()。
+- 使用 Pydantic 进行输入和输出验证。
+- 保持 NDJSON Streaming。
+- 正确处理 Conversation ID。
+- 正确处理客户端断开和问答取消。
+- 统一错误结构。
+- 验证公司和财年是否真实存在。
+- 只读访问现有数据库。
+- 检查数据库与向量索引的健康状态。
+- 不向前端暴露 API Key、SEC 联系方式或内部异常信息。
+- Streamlit 只能通过 HTTP 调用 FastAPI，
+  不直接访问 Agent 和数据库。
+
+十四、Evaluation System
+
+完整设计 U4 的评测系统。
+
+使用现有 QuestionService 和真实工具，
+通过独立的评测命令运行。
+
+覆盖至少 30 道评测题：
+
+- 10 道单年度文本问题
+- 8 道财务数字及计算问题
+- 6 道跨年度比较问题
+- 6 道无法回答的问题
+
+覆盖以下六项指标：
+
+1. Quote Accuracy — Target 100%
+2. Figure Accuracy — Target ≥95%
+3. Retrieval — Target ≥85%
+4. Honest Gaps — Target ≥90%
+5. Answer Quality — Target ≥80%
+6. Speed — Single-year median ≤30s;
+   Comparison median ≤60s
+
+必须设计：
+
+- Evaluation Dataset Schema
+- Expected Figures and Source Sections
+- Evaluation Runner
+- Automatic Metrics
+- Human Rating Sheet
+- Two Independent Raters
+- Disputed Question Handling
+- Final Evaluation Report
+- Failure Analysis
+
+评测题目及参考答案必须保留真实团队成员编写和交叉验证
+的要求，不得伪造人工评分或评测结果。
+
+特别加入以下回归场景：
+
+- Walmart Total Revenues vs Net Sales
+- Pfizer 跨年度收入口径变化
+- NVIDIA Stock Split and Diluted EPS
+- Capex as a Percentage of Operating Cash Flow
+- 不存在的财务指标
+- 无法由年报回答的问题
+- 多轮追问
+- 不同财年的 Evidence Linking
+
+真实模型评测需要单独获得我的 API 预算授权。
+
+十五、Application Launcher
+
+设计并最终实现：
+
+uv run reporttrace
+
+一条命令启动整个应用，包括：
+
+- FastAPI Backend
+- Streamlit Frontend
+- Startup Health Check
+- Configuration Validation
+- Graceful Shutdown
+- Startup Error Handling
+
+保持现有端口设计：
+
+FastAPI — 127.0.0.1:8000
+Streamlit — 127.0.0.1:8501
+
+兼容 Windows 和 macOS。
+
+同时保留：
+
+uv run reporttrace-ingest
+uv run reporttrace-eval
+
+十六、Testing and Quality Assurance
+
+设计完整测试方案，包括：
+
+- FastAPI TestClient
+- Streamlit AppTest
+- API Validation Tests
+- Streaming Tests
+- Conversation Management Tests
+- Document Viewer Tests
+- Evidence Linking Tests
+- Evidence Highlighting Accuracy Tests
+- Financial Figure Card Tests
+- Calculation Traceability Tests
+- Comparison Mode Tests
+- Empty State and Error Handling Tests
+- Evaluation Runner Tests
+- Launcher Tests
+- U1–U4 Integration Tests
+
+必须覆盖 U4 当前全部 31 条 Acceptance Criteria，
+建立 Requirements → User Stories → Business Rules
+→ Components → Tests 的完整对应关系。
+
+自动化测试使用离线环境和 Fake Model。
+
+不得为了通过测试而降低已有校验标准、
+删除失败测试、硬编码参考答案或伪造数据。
+
+十七、最终 Product Demo 的设计目标
+
+请在设计过程中考虑以下完整演示场景，
+保证实际系统具备支持这些操作的能力。
+
+Demo 1 — Financial Research and Evidence Linking
+
+选择 Walmart FY2025。
+
+提问：
+
+What were Walmart's total revenues in FY2025?
+
+Agent 自主检索财务数字及报告原文，
+区分 Total Revenues 和 Net Sales。
+
+用户点击 Citation，中间阅读器定位到正确的利润表，
+高亮对应行及财年列，并展示真实来源。
+
+Demo 2 — Multi-Step Calculation
+
+提问：
+
+What percentage of Walmart's operating cash flow
+was spent on capital expenditures in FY2025?
+
+Agent 自主获取两个财务数字，调用 calculate，
+展示计算公式、结果和来源。
+
+Demo 3 — Multi-Year Financial Comparison
+
+选择 NVIDIA FY2024 和 FY2025。
+
+提问：
+
+How did NVIDIA's diluted EPS change between
+FY2024 and FY2025?
+
+系统展示年度比较、拆股调整及不可比风险，
+允许用户查看不同年份的原始证据。
+
+Demo 4 — Multi-Turn Conversation
+
+在上一题基础上继续提问：
+
+Can you explain why these figures are different?
+
+验证 Agent 能够使用当前会话的历史信息，
+并继续检索对应证据。
+
+Demo 5 — Honest Gaps
+
+提问：
+
+What will NVIDIA's stock price be next year?
+
+系统明确说明年报无法回答该问题，
+并提供可以从年报中回答的相关建议。
+
+以上仅作为验收和演示场景。
+不得在正式代码、系统提示词或业务逻辑中硬编码
+这些公司、问题、数字、证据 ID 或答案。
+
+十八、当前阶段的交付要求
+
+现在请正式开始 U4 Functional Design 的准备和设计工作。
+
+第一步，先输出以下内容：
+
+1. Current Architecture and Compatibility Review
+
+全面检查我的需求与现有架构和项目要求的兼容性。
+
+2. Feature Classification
+
+将所有功能划分为：
+
+- Existing Approved Requirements
+- U4 Design Enhancements
+- Required Change Requests
+- Optional Features
+
+区分必须实现的内容和可以根据时间调整的增强功能。
+
+3. Technical Feasibility Analysis
+
+重点分析 PDF Viewer、Interactive Evidence Linking、
+文档定位、高亮、独立滚动和 Streamlit 交互的可行性。
+
+4. UI/UX Design Proposal
+
+根据我的手绘图和上述要求，提供详细的三栏式设计方案、
+组件布局、状态管理、用户交互流程和高保真视觉方案。
+
+请提供 Wireframe 或可视化原型，帮助我在正式编码前
+确认网页整体效果。
+
+5. U4 Functional Design Plan
+
+按照 AI-DLC 规则生成完整的 Functional Design Plan，
+列出需要我回答的所有关键设计问题。
+
+每一个问题提供：
+
+- 可选方案
+- 优缺点
+- 推荐选项
+- 推荐理由
+- 对现有架构的影响
+- [Answer]: 标签
+
+已经在本次 Prompt 中明确决定的内容，
+直接记录为我的设计要求，避免重复提问。
+
+6. Acceptance Criteria Coverage
+
+逐项检查全部 31 条 U4 Acceptance Criteria，
+以及新增的阅读器和证据联动功能。
+
+7. Design Artifacts
+
+在我回答设计问题并解决所有关键歧义后，生成：
+
+- business-logic-model.md
+- business-rules.md
+- domain-entities.md
+- frontend-components.md
+
+8. Subsequent Development
+
+Functional Design 获得审批后，继续准备完整的
+U4 Code Generation Plan。
+
+在获得对应审批后执行实际代码生成、集成测试和运行验证，
+直到 U4 全部职责完成，再进入整个项目的 Build and Test。
+
+十九、工作原则
+
+- 所有正式项目文档使用英文。
+- 与我讨论、解释和汇报时使用中文。
+- 完整记录真实的用户输入、设计决策和审批。
+- 不跳过 AI-DLC 规定的阶段审批。
+- 不代替其他团队成员批准任何事项。
+- 不未经批准修改已批准的 U0–U3 接口和业务规则。
+- 不提前进入代码生成阶段。
+- 不擅自调用付费 API。
+- 不自行 commit 或 push。
+- 优先保证核心功能完整、证据准确、真实可运行。
+- 在满足原有课程要求的基础上提升产品体验和视觉质量。
+
+请现在开始执行 U4 Functional Design。
+
+首先给我完整的兼容性分析、网页设计方案、技术可行性分析、
+需要正式变更的内容及 Functional Design Plan。
+
+我希望最终 ReportTrace 成为一个可以实际使用、具有专业
+金融研究体验、能够清晰展示 Agentic RAG 和 Evidence
+Traceability 能力的完整 AI 产品。"
+**AI Response**: "Read as the explicit approval of the U3 Code Generation by Xihe Xu, the owner of U3 ('Continue to Next Stage'), for the code as changed by UC-6 and UC-7. The approval is recorded in aidlc-state.md, in the U3 code generation plan, and in the U3 code summary; the history, the change records, and the known limits are kept as they are. It records no approval of another member: G2 (U2 after UC-3, Chengcheng Chen), G3 (UC-4, the other three owners of U0), and G4 (RC-3, the team) stay open, and UC-8 stays proposed. No paid model call is made and no budget is raised. The message also states that Xihe Xu takes over all of U4 (C11 to C14). This is recorded as a statement of Xihe Xu; the confirmation of Jiayi Luo, the owner of U4 in the approved unit-of-work.md, and of the team is not on record and is listed as a new open item (G5). The existing workflow continues with the Functional Design of U4: the open approvals are checked first, the documents and the local code are read and compared, and the Functional Design plan of U4 is written with the compatibility review, the feature classification, the feasibility analysis, the interface proposal with a wireframe, the design questions, and the coverage of the acceptance criteria. The decisions that the message already makes are recorded as design requirements and are not asked again. No design artifact and no code is generated before the questions are answered. The hand-drawn sketch that the message names was not received with it (the message holds text only, and no image file is in the workspace); the layout is taken from the written description, and the sketch is asked for again. No commit and no push."
+**Context**: CONSTRUCTION - Code Generation U3 Agent and question service: code-generation rule Step 15, explicit approval by the unit owner. Then CONSTRUCTION - Functional Design U4 (API, web page, launcher, and evaluation): start of the planning part, with a change of the unit owner stated by Xihe Xu.
+
+---
+
+## Functional Design - U4 API, Web Page, Launcher, and Evaluation: Planning Part Done (Plan With 17 Questions)
+**Timestamp**: 2026-12-16T02:34:32Z
+**User Input**: "(No new input. This entry records the work done after the request of 2026-12-16T02:05:05Z, which is logged above in full.)"
+**AI Response**: "Recorded the approval of the U3 Code Generation of 2026-12-16T02:05:05Z in aidlc-state.md, in the U3 Code Generation plan (new Section 13, Step 31) and in the U3 code summary (new Section 12); the history, the change records, and the known limits are kept; no approval of another member is recorded (G2, G3, G4 stay open; UC-8, RC-1, UC-2, RC-2 stay proposed). Recorded the statement of Xihe Xu on the owner of U4 as dated notes at the end of unit-of-work.md and unit-of-work-story-map.md, with the approved text unchanged; the confirmation of Jiayi Luo and of the team is not on record and is open item G5. Read and compared CLAUDE.md, vision.md, tech-env.md, aidlc-state.md, audit.md, requirements.md, stories.md, execution-plan.md, the application design documents, unit-of-work.md, unit-of-work-story-map.md, the design documents and code summaries of U0 to U3 (with Section 11.8 of the U3 code summary), and the code and tests of the working tree; a read-only agent compared the real interfaces with the design documents. Wrote the U4 Functional Design plan aidlc-docs/construction/plans/u4-api-web-launcher-evaluation-functional-design-plan.md: the preconditions and the open approvals; 24 design requirements that the request already decides (DR-1 to DR-24), recorded and not asked; the compatibility review (what U4 reuses, 12 differences between documents and code, 8 gaps, 9 points where the request goes beyond the approved documents); the classification of 41 features; the feasibility analysis; the page proposal with two wireframes, the state model with the two separate states Selected Reports and Active Document, the flows, the ten page states, and the visual direction; the proposals for the API, the evaluation, and the launcher; the list of formal changes (G5, RC-4, DC-1, UC-9, DC-2, and TE-1 and RC-5 only if an answer chooses them), none of them applied; 17 questions, each with options, pros and cons, a recommendation, its reason, its impact on the architecture, and an answer tag; the coverage of the 31 acceptance criteria of U4 and 13 proposed criteria for the new features; the plan steps (Steps 1 to 8 marked done). Wrote the static prototype aidlc-docs/construction/plans/u4-ui-prototype.html (HTML and CSS only, no script, five page states); the companies, labels, figures, and report text in it were read from the local library, and the wording of its answers is marked as an illustration. Checks made: the plan was validated (tables, code fences, diagrams with lines of equal width in plain ASCII, 17 questions with 17 answer tags); the prototype is well formed, holds no script, and was rendered in headless Edge for its five states. Findings recorded in the plan: the recommended viewer is a reader view of the stored report (Option C1), because EDGAR files a 10-K as a web page, tech-env.md prohibits the PDF libraries and the browser automation that Options A and B need, and a passage stores no page and no place in the original HTML; the recommended design needs no JavaScript, no new dependency, and no change of the code of U1, U2, or U3. A read-only probe on the local library (not product code) confirmed the strict rule for locating a filed figure: capital expenditure and operating cash flow of Walmart for FY2025 are located in 2 rows each, diluted earnings per share of NVIDIA for FY2025 in 1 row, and the filed revenue of Walmart in no row, because the library holds the filed concept whose row is 'Net sales' while 'Total revenues' stands only in the report text. Not on this laptop: the demo library with 10 companies (the local library has 3 companies and 7 reports). Not received: the hand-drawn sketch. Not verified in this stage: the look of the real page in a browser and the behaviour of the real model. No design artifact and no code of U4 was written. No paid model call was made. Nothing was committed or pushed."
+**Context**: CONSTRUCTION - Functional Design U4 (API, web page, launcher, and evaluation), Part 1 (Planning): functional-design rule Steps 1 to 4 (unit context, plan, questions, plan file). aidlc-state.md updated.
+
+---
+
+## Functional Design - U4 API, Web Page, Launcher, and Evaluation: Question Prompt
+**Timestamp**: 2026-12-16T02:35:00Z
+**User Input**: "(No input yet. This entry logs the prompt before it is shown.)"
+**AI Response**: "Asked Xihe Xu to answer the 17 questions of Section 10 of aidlc-docs/construction/plans/u4-api-web-launcher-evaluation-functional-design-plan.md by writing a letter after each [Answer]: tag, and to look at the prototype aidlc-docs/construction/plans/u4-ui-prototype.html in a browser. Named what is open and needs other members: G2, G3, G4, and G5. Stated that the four design artifacts are written only after the answers, and that no code is written before the Functional Design and the Code Generation plan are approved."
+**Context**: CONSTRUCTION - Functional Design U4, Part 1 (Planning): functional-design rule Step 5 (collect and analyse the answers). Waiting for the answers.
+
+---
+
+## Functional Design - U4 API, Web Page, Launcher, and Evaluation: Answers of Xihe Xu to the 17 Questions; PDF Features Removed; Generation Authorized
+**Timestamp**: 2026-12-16T03:22:00Z
+**User Input**: "# U4 Functional Design — 正式设计决策与下一阶段授权
+
+我是 Xihe Xu，作为 U4 的代理负责人（Acting Owner），现对 U4 Functional Design Plan 中的 17 个问题进行正式答复，并授权你继续完成 Functional Design 阶段。
+
+请严格遵循项目现有的 AI-DLC 工作流程。
+
+本次沟通使用中文，所有正式项目文档、设计记录、审批记录和技术说明均使用英文。
+
+==================================================
+一、取消 PDF 相关功能
+==================================================
+
+经过考虑，我决定完全取消之前提出的 PDF 相关创新功能。
+
+以下内容全部移出本次项目的开发范围：
+
+- 官方 PDF 文件的获取
+- HTML 转 PDF
+- Generated PDF
+- PDF 阅读器
+- PDF 渲染与批注
+- PDF 页码及坐标定位
+- PDF 专属高亮功能
+- PDF 相关依赖及基础设施
+
+这些功能无需作为 Must、If Time 或 Optional 功能保留，也无需为其预留额外的架构设计。
+
+保留之前的历史讨论和审计记录，并正式记录此次设计决策及其原因。
+
+本次调整的目的是降低开发复杂度，提高系统稳定性，确保核心功能能够完整实现并进行实际演示。
+
+==================================================
+二、保留核心创新 — Interactive Evidence Linking
+==================================================
+
+虽然取消 PDF 功能，但仍然保留 Interactive Evidence Linking（交互式证据溯源）作为 U4 的核心创新。
+
+采用你推荐的 C1 + V1 方案：
+
+- C1：基于现有数据库中保存的年报原文构建阅读视图。
+- V1：由 FastAPI 提供安全的文档页面，通过 frame 和 URL fragment 实现证据定位。
+- 不使用 JavaScript。
+- 不增加新的技术依赖。
+- 保持现有 HTML、SQLite、Chroma 和 RAG 架构。
+
+我希望最终用户能够完成以下完整操作：
+
+1. 选择公司及一个或多个财年。
+2. 向 AI 提出财务研究问题。
+3. 查看 AI 的实时研究步骤。
+4. 获取经过 AnswerChecker 验证的回答。
+5. 点击回答中的引用或财务数字。
+6. 自动打开对应的年报。
+7. 自动定位至相关章节、段落或能够准确识别的财务表格行。
+8. 高亮相关证据。
+9. 查看 Evidence Card 和上下文。
+10. 必要时打开 SEC 原始文件进行核实。
+11. 返回之前的阅读位置并继续提问。
+
+保留以下核心功能：
+
+- Report Library
+- Document Viewer
+- AI Research Assistant
+- Interactive Evidence Linking
+- Evidence Highlighting
+- Passage Evidence Card
+- Financial Figure Evidence Card
+- Calculation Evidence Card
+- Multi-Year Comparison
+- Original SEC Filing Link
+- Selected Reports 与 Active Document 的独立状态管理
+
+始终将以下原则放在最高优先级：
+
+1. Financial Accuracy
+2. Evidence Traceability
+3. System Stability
+4. Explainability
+5. User Experience
+
+严禁编造任何财务数字、证据位置、页码、坐标或高亮结果。
+
+如果无法可靠地确定某个财务数字的位置，应显示准确的 Evidence Card、可用的上下文和 SEC 原始文件链接。
+
+不要为了追求视觉效果而牺牲证据准确性。
+
+==================================================
+三、正式回答 Functional Design Plan 的 17 个问题
+==================================================
+
+请打开以下文件：
+
+aidlc-docs/construction/plans/
+u4-api-web-launcher-evaluation-functional-design-plan.md
+
+将以下答案正式填写到第 10 节每一个对应的 [Answer]: 后面。
+
+Q1: A
+Q2: A
+Q3: A
+Q4: A
+Q5: A
+Q6: A
+Q7: A
+Q8: A
+Q9: A
+Q10: A
+Q11: A
+Q12: A
+Q13: A
+Q14: A
+Q15: X
+Q16: A
+Q17: A
+
+以下是部分问题的补充说明，请一并记录。
+
+--------------------------------------------------
+Q1 — 负责人及审批
+--------------------------------------------------
+
+我同意以 U4 代理负责人的身份继续推进后续工作。
+
+G2、G3、G4、G5 保持开放状态，直到相应成员正式确认。
+
+不得代表其他团队成员批准任何事项，也不得将尚未获得确认的事项记录为已批准。
+
+对于可以独立进行的工作，继续推进。
+
+各阶段仍然需要遵循原有的审批流程。
+
+--------------------------------------------------
+Q2 — RC-4 需求变更
+--------------------------------------------------
+
+同意提出 RC-4。
+
+新增 Document Viewer 和 Interactive Evidence Linking 相关需求、User Stories 及 Acceptance Criteria。
+
+RC-4 中排除全部 PDF 相关功能。
+
+保留原有已批准的需求内容，通过带日期的追加记录说明变更。
+
+团队审批状态保持 Pending。
+
+--------------------------------------------------
+Q3 — Document Viewer
+--------------------------------------------------
+
+采用 C1 作为主要实现方案。
+
+完全取消 PDF 相关功能。
+
+C2 原始 HTML 布局阅读模式可以保留为可选功能，但只有在所有 Must 功能完成并通过测试后才考虑实现。
+
+不要因为 C2 影响核心功能的交付。
+
+--------------------------------------------------
+Q4 — 文档定位
+--------------------------------------------------
+
+采用 V1 方案。
+
+通过 FastAPI、HTML、frame 和 URL fragment 实现文档显示与证据定位。
+
+不申请 TE-1 JavaScript 例外。
+
+如果后续真实浏览器验证发现 V1 无法稳定运行，可以采用 V2 作为降级方案。
+
+确保 Evidence Card 在阅读器出现问题时仍然能够正常使用。
+
+--------------------------------------------------
+Q5、Q6 — 页面布局与证据卡片
+--------------------------------------------------
+
+采用推荐方案。
+
+使用 Streamlit Sidebar 作为 Report Library。
+
+主区域分为 Document Viewer 和 AI Research Assistant 两部分。
+
+Evidence Card 显示在 Document Viewer 顶部，使用默认展开的 st.expander。
+
+每次显示一张当前选中的证据卡片。
+
+--------------------------------------------------
+Q7、Q8、Q9 — 架构及接口变更
+--------------------------------------------------
+
+我以 U4 代理负责人的身份批准：
+
+- DC-1
+- DC-2
+
+我以 U3 负责人的身份批准：
+
+- UC-9
+
+允许 U4 在最终事件产生后读取对应 ConversationRegistry 中的证据记录，用于计算证据卡片及 Retrieval 评测指标。
+
+确保：
+
+- 完全复用 U1、U2、U3 已有实现。
+- 不重复实现已有业务逻辑。
+- 不创建第二个 AI Agent。
+- 不绕过 AnswerChecker。
+- 不修改 U1、U2、U3 的生产代码。
+- 不向 Streamlit 页面进程传递 API Key。
+- Streamlit 页面不直接加载 Settings。
+- 新增接口保持只读、经过验证且职责明确。
+- 通过后续 Contract Tests 保证接口兼容性。
+
+--------------------------------------------------
+Q10、Q11 — API 与流式响应
+--------------------------------------------------
+
+采用推荐方案。
+
+当数据库缺失或 embedding model 不匹配时，后端允许以受限状态启动，并通过 Health Check 和页面明确告知用户原因及恢复方式。
+
+流式响应采用以下三种类型：
+
+- step
+- answer
+- error
+
+保留真实的 Agent 执行步骤。
+
+不得伪造研究过程、进度或工具调用。
+
+--------------------------------------------------
+Q12、Q13、Q14 — Evaluation
+--------------------------------------------------
+
+采用推荐方案。
+
+评测问题集使用：
+
+evaluation/questions.json
+
+使用 Pydantic 进行数据验证。
+
+评分文件采用：
+
+- Rater 1 CSV
+- Rater 2 CSV
+- Adjudication CSV
+
+保持两名评分者的独立性。
+
+FR-11.3 保持不变，不申请 RC-5。
+
+在后续代码阶段实现完整的 Evaluation Infrastructure，包括：
+
+- Question Loader
+- Validation
+- Evaluation Runner
+- Metrics
+- Retrieval Evaluation
+- Rating Sheets
+- Evaluation Report
+- Offline Test Fixtures
+
+正式评测问题及参考答案仍由真实团队成员编写并交叉验证。
+
+允许使用明确标记的测试数据验证评测系统的功能。
+
+禁止：
+
+- 伪造团队成员编写的问题。
+- 伪造人工评分。
+- 伪造交叉验证记录。
+- 伪造模型评测结果。
+- 将不完整的评测结果描述为最终评测结果。
+
+--------------------------------------------------
+Q15 — Demo Database
+--------------------------------------------------
+
+选择 X，采用以下方案。
+
+现阶段直接使用本机已有的 live-check 数据库进行开发及后续功能验证。
+
+目前包含：
+
+- Apple
+- NVIDIA
+- Walmart
+- 3 家公司
+- 7 份年报
+
+不要因为缺少十家公司完整数据库而暂停开发。
+
+系统设计必须兼容后续完整的十家公司数据库。
+
+不得将公司名称、财年、报告数量或财务数据硬编码到程序中。
+
+当完整数据库可用时，应能够通过现有配置直接切换，无需修改业务代码。
+
+对于当前数据库无法覆盖的 Demo Scenario，例如 Pfizer，明确记录为 Not Run，并说明原因。
+
+未经我额外授权：
+
+- 不重新下载 SEC 文件。
+- 不重新执行完整 Ingestion。
+- 不重新生成 Embeddings。
+- 不调用付费 API。
+
+--------------------------------------------------
+Q16 — 开发优先级
+--------------------------------------------------
+
+采用 Must First 策略。
+
+优先完成一个能够真正运行、完整演示、经过测试的端到端产品。
+
+第一优先级：
+
+- FastAPI Backend
+- Streamlit Frontend
+- Report Library
+- C1 Document Viewer
+- AI Research Assistant
+- Agent Streaming
+- Interactive Evidence Linking
+- Passage Highlighting
+- Quoted Figure Linking
+- Three Types of Evidence Cards
+- Multi-Year Comparison
+- Error Handling
+- Evaluation Infrastructure
+- One-Command Launcher
+- Automated Tests
+
+第二优先级：
+
+- Filed Figure 精确定位
+- 文档内搜索
+- Zoom
+- Fit to Width
+- Enlarge Viewer
+- Stop Control
+
+第三优先级：
+
+- 其他可选交互优化
+- C2 原始 HTML 布局阅读模式
+
+只有在核心功能完整、稳定且通过测试后，才考虑后续优先级的功能。
+
+PDF 功能不属于任何优先级。
+
+--------------------------------------------------
+Q17 — UI 界面设计
+--------------------------------------------------
+
+接受现有 Wireframe 和 HTML Prototype 作为正式设计基准。
+
+无需等待之前提到的手绘草图。
+
+采用以下布局比例：
+
+- 左侧 Report Library：约 20%
+- 中间 Document Viewer：约 45%
+- 右侧 AI Research Assistant：约 35%
+
+保留顶部统一 Header。
+
+整体产品定位为：
+
+AI-Powered Financial Research Workspace
+
+界面应具备以下特点：
+
+- 专业
+- 简洁
+- 现代
+- 清晰
+- 易于操作
+- 信息层级明确
+- 适合金融研究场景
+- 适合大学课程项目的最终展示
+
+尽可能保持三个区域独立滚动。
+
+支持折叠报告库，并在时间允许的情况下支持放大阅读器。
+
+注意 Streamlit 的实际技术限制。
+
+不要将 HTML 静态原型的显示效果描述为已经验证的 Streamlit 实现效果。
+
+不要声称已经对未收到的手绘草图完成了核对。
+
+==================================================
+四、正式授权进入 Functional Design Generation
+==================================================
+
+现在授权你继续执行 Functional Design Plan 第 12 节中的 Step 9 至 Step 16。
+
+请完成以下工作。
+
+Step 9：
+
+- 将上述 17 个答案正式记录到计划文件。
+- 检查所有答案之间是否存在冲突。
+- 检查与现有架构、需求及技术限制的兼容性。
+
+Step 10：
+
+- 应用已经授权的正式设计变更。
+- 保留所有历史批准内容。
+- 使用带日期的追加记录。
+- 明确区分已批准事项和待团队确认事项。
+
+Step 11 至 Step 14：
+
+在以下目录生成完整的四份 Functional Design 文档：
+
+aidlc-docs/construction/
+u4-api-web-launcher-evaluation/
+functional-design/
+
+1. business-logic-model.md
+
+包含：
+
+- API 业务流程
+- Frontend 交互流程
+- Document Viewer 流程
+- Interactive Evidence Linking 流程
+- Conversation 状态管理
+- Evaluation 流程
+- Launcher 流程
+- Error Handling
+- 编号完整的测试场景
+
+2. business-rules.md
+
+包含：
+
+- BR-U4-n 编号的业务规则
+- 每条规则对应的需求
+- 每条规则对应的 Acceptance Criteria
+- 每条规则对应的测试场景
+- 金融数字准确性规则
+- 证据定位规则
+- 安全及异常处理规则
+
+3. domain-entities.md
+
+包含：
+
+- API Request Schemas
+- API Response Schemas
+- Streaming Event Schemas
+- Evidence Card Data Structures
+- Frontend Session State
+- Evaluation Data Structures
+- Launcher Configuration
+- 与现有 Domain Entities 的兼容关系
+- 与原始设计文档存在的差异
+
+4. frontend-components.md
+
+包含：
+
+- UI Component Tree
+- 页面布局
+- 各组件职责
+- Props、State 和 Events
+- 页面交互流程
+- Evidence Card 设计
+- Document Viewer 设计
+- Assistant 设计
+- Comparison 设计
+- 页面实际显示的英文文案
+- 全部 10 种页面状态
+- Loading、Empty、Error 和 Fallback States
+- Streamlit 实现可行性分析
+
+Step 15：
+
+完成全面的设计验证。
+
+必须检查：
+
+- 原有 31 条 Acceptance Criteria 的完整覆盖。
+- RC-4 新增验收标准的覆盖情况及审批状态。
+- Requirements 到 Business Rules 的可追溯性。
+- Business Rules 到 Test Cases 的可追溯性。
+- 与 U0、U1、U2、U3 实际代码的兼容性。
+- 是否存在重复实现。
+- 是否存在未经批准的依赖。
+- 是否存在无法实现的 UI 设计。
+- 是否存在虚假的数据假设。
+- 是否存在未处理的异常情况。
+- 是否存在 API Key 泄露风险。
+- 是否仍然存在不必要的 PDF 功能设计。
+
+Step 16：
+
+更新以下文件：
+
+- aidlc-state.md
+- audit.md
+- U4 Functional Design Plan
+
+确保项目状态、决策记录、变更记录和实际交付文件一致。
+
+==================================================
+五、当前阶段的明确限制
+==================================================
+
+本次仅授权完成 Functional Design Generation。
+
+在获得我下一次正式审批前：
+
+- 不生成 U4 生产代码。
+- 不开始 Code Generation Plan。
+- 不修改 U0、U1、U2、U3 生产代码。
+- 不调用任何付费 API。
+- 不新增第三方依赖。
+- 不修改 tech-env.md。
+- 不重新构建数据库。
+- 不执行完整数据下载。
+- 不执行真实模型评测。
+- 不伪造任何审批或测试结果。
+- 不执行 Git Commit。
+- 不执行 Git Push。
+
+如果发现新的重大架构冲突、需求冲突或必须由我决定的问题，请明确说明具体原因，并提出推荐方案。
+
+已经回答的问题无需重复询问。
+
+对于不涉及重大架构变更的常规设计细节，可以根据现有技术规范和最佳实践自行决定。
+
+==================================================
+六、完成后的汇报要求
+==================================================
+
+完成全部四份 Functional Design 文档后，请使用中文向我汇报：
+
+1. 本次完成了哪些工作。
+2. 新增及修改了哪些文件。
+3. 最终采用的系统架构。
+4. 最终采用的页面布局。
+5. Interactive Evidence Linking 的完整实现方案。
+6. PDF 功能是否已从当前开发范围中完全移除。
+7. 如何复用 U1、U2、U3 的现有代码。
+8. API、Evaluation 和 Launcher 的设计方案。
+9. Acceptance Criteria 覆盖情况。
+10. Must、If Time 和 Optional 功能清单。
+11. 尚未解决的技术风险。
+12. 尚未获得的团队审批。
+13. 下一阶段预计涉及的代码文件和开发工作。
+14. 是否已经具备进入 Code Generation Planning 的条件。
+
+请提供所有交付文档的文件路径和可点击链接。
+
+最后停在 Functional Design Plan 的 Step 17，等待我正式审批 Functional Design。
+
+在我批准之前，不进入 Code Generation 阶段。
+
+现在开始执行。"
+**AI Response**: "Read as the answers of Xihe Xu, acting owner of U4, to the 17 questions of the U4 Functional Design plan (Q1 to Q14 A, Q15 X, Q16 A, Q17 A, with notes), as a design decision that removes every PDF feature from the scope of the project, as the approval of DC-1 and DC-2 by the acting owner of U4 and of UC-9 by the owner of U3, as the instruction to propose RC-4 with the approval of the team pending, and as the authorization to carry out Steps 9 to 16 of the plan (the generation of the four Functional Design documents), and nothing beyond them. The answers are written into the plan and checked for contradictions; the accepted changes are applied as dated notes under the approved text; the four documents are generated; the design is validated; aidlc-state.md, audit.md, and the plan are updated. G2, G3, G4, and G5 stay open and no approval of another member is recorded. No code of U4, no Code Generation plan, no change of the code of U0 to U3, no paid model call, no new dependency, no change of tech-env.md, no rebuild of the library, no download, no commit, and no push. The work stops at Step 17 for the approval of the Functional Design."
+**Context**: CONSTRUCTION - Functional Design U4 (API, web page, launcher, and evaluation): functional-design rule Step 5 (answers collected) and authorization of Step 6 (generation of the artifacts).
+
+---
+
+## Functional Design - U4 API, Web Page, Launcher, and Evaluation: Hand-Drawn Sketch Received
+**Timestamp**: 2026-12-16T03:51:38Z
+**User Input**: "草图"
+**Attachment**: One photo of a hand-drawn sketch on lined paper, sent with the message while Steps 11 to 16 were running. The image is not stored in the repository by the AI. What the photo shows, as read by the AI: (1) an upper box with the words "ReportTrace ."; (2) below it a larger box divided into three columns: a narrow left column with horizontal lines that form rows, one row reads "10-K"; a middle column with small marks at its top that the AI reads as a magnifier, a minus, and a plus, and a large inner box with the words "pdf原文交互界面"; a right column with two speech bubbles, each with a small circle beside it (one circle at the left of the upper bubble, one at the right of the lower bubble, which holds a question mark), and a wide box at the bottom; (3) under the box the word "tool" and one more line that is cut off by the edge of the photo and cannot be read in full.
+**AI Response**: "Read as the hand-drawn sketch that the request of 2026-12-16T02:05:05Z referred to and that had not reached the session before. Compared with the design baseline that Xihe Xu accepted in the answer to Question 17. The sketch and the baseline agree on the layout: one header with the product name, the report list at the left, the document area in the middle with controls at its top, the chat at the right with the input at the bottom. One label differs from the decisions on record: the middle box reads 'pdf原文交互界面', and decision DD-1 of 2026-12-16T03:22:00Z removed every PDF feature. The AI keeps DD-1 in force and reads the box as the place of the Document Viewer (stored report text, C1 and V1); it does not read the photo as a new decision to bring PDF back, because the message holds no such instruction. The difference is reported to Xihe Xu for confirmation at the approval of the Functional Design. The marks at the top of the middle column are read as search and zoom, which are priority 2 by the answer to Question 16. The word 'tool' and the cut-off line under the box are not used, because the AI cannot read them with certainty. The comparison is written into frontend-components.md and into Section 14.6 of the plan. No approval of another member is recorded."
+**Context**: CONSTRUCTION - Functional Design U4, Part 2 (generation), Steps 11 to 16 in progress. Input received mid-turn.
+
+---
+## Functional Design - U4 API, Web Page, Launcher, and Evaluation: Artifacts Generated and Validated (Plan Steps 11 to 16)
+**Timestamp**: 2026-12-16T04:15:12Z
+**User Input**: "None in this entry. The work follows the answers and the authorization of Xihe Xu of 2026-12-16T03:22:00Z and the sketch of 2026-12-16T03:51:38Z, both logged above."
+**AI Response**: "Steps 11 to 16 of the U4 Functional Design plan carried out. (1) Four documents written to aidlc-docs/construction/u4-api-web-launcher-evaluation/functional-design/: business-logic-model.md (14 sections: the place of U4, the modules, the flows of the API, the page, the Document Viewer, Interactive Evidence Linking, the evaluation, and the launcher, the state of a conversation, 25 handled failures, 222 planned tests in 9 families of which 8 are manual checks, the traceability of 59 acceptance criteria, the integration with the other units, what the design does not verify); business-rules.md (123 rules BR-U4-1 to BR-U4-123 in 17 sections, 118 of priority 1 and 5 of priority 2, each with its requirements, acceptance criteria, and tests; rules by concern; requirements to rules; decisions and open approvals); domain-entities.md (the schemas of 11 endpoints, the three lines of the stream, the data of the Evidence Cards, the session state, the data of the evaluation, the configuration of the runtime and of the launcher, 24 differences from the approved application design, 28 routine details with reasons); frontend-components.md (layout, component tree, props, state, and events, flows, cards, viewer, assistant and comparison, the English texts, the ten page states, loading, empty, error, and fallback states, Streamlit feasibility, the comparison with the sketch, the visual design). (2) Decision DD-1 is carried through: no PDF is produced, read, or shown (BR-U4-4); the 10 lines of the four documents that name PDF are negations or the record of the decision. (3) The design reuses U1, U2, and U3 through public names only, builds no second agent, does not pass the answer check, gives the page process no key, and changes no file of U0 to U3. (4) Step 15 validation: the documents were produced from one list of rules, tests, and criteria, and a second script checked the written files against requirements.md, stories.md, the code of U0 to U3, pyproject.toml, the installed Streamlit 1.68.0, and the local library; result of the last run on the files in the repository: 127 checks, 0 failed. Points that a script cannot decide were reviewed; the record with its 12 points is Section 14.7 of the plan. Two things are named there as open: the rule for the year of a table column restates a private function of U3 and cannot be bound to it by a test; the page, the frame, the closed browser tab, and Ctrl+C can be shown only by hand (MV-1 to MV-8). (5) Facts measured read-only on the local library (data/live-check, 3 companies, 7 reports) and stated in the design as measurements on this library only: 103 of 239 filed figures can be located in the text by the strict rule of priority 2, 37 of them in more than one place; 2,835 of 2,862 table rows are found exactly once in the stored text. (6) The sketch: its layout agrees with the design; the label of its middle box names a PDF view; DD-1 is kept and the reading is put to Xihe Xu for confirmation (plan Section 14.6, frontend-components.md Section 12). (7) Plan updated: Steps 11 to 16 marked done, the state line, a dated note in Section 0.4, new Sections 14.6 and 14.7. aidlc-state.md updated: U4 Functional Design generated, waiting for approval, not approved. (8) Not done, as instructed: no code of U4, no Code Generation plan, no change of a file under src/ or tests/ (checked by the modification times), no change of tech-env.md, pyproject.toml, uv.lock, or README.md, no new dependency, no paid model call, no download, no rebuild of the library, no real evaluation, no commit, no push. The file .env was not read. The project test suite was not run, because no code changed. No approval of another member is recorded: G2, G3, G4, G5, and G6 (RC-4) stay open."
+**Context**: CONSTRUCTION - Functional Design U4 (API, web page, launcher, and evaluation): functional-design rule Step 6 (generation of the artifacts), plan Steps 11 to 16. The tools used for the generation and the validation are scripts in the session scratch folder; they are not product code and are not in the repository.
+
+---
+
+## Functional Design - U4 API, Web Page, Launcher, and Evaluation: Approval Prompt
+**Timestamp**: 2026-12-16T04:16:12Z
+**User Input**: "None in this entry. The prompt is logged before it is shown."
+**AI Response**: "Approval prompt shown to Xihe Xu, acting owner of U4, in the standard form of the functional-design rule: '🔧 Functional Design Complete - u4-api-web-launcher-evaluation', REVIEW REQUIRED, with the paths of the four documents in aidlc-docs/construction/u4-api-web-launcher-evaluation/functional-design/, and two options: '🔧 Request Changes' or '✅ Continue to Next Stage'. Before the prompt, the report in Chinese with the 14 points that the request names: the work done, the files added and changed, the architecture, the layout, Interactive Evidence Linking, the removal of PDF, the reuse of U1 to U3, the API, the evaluation, and the launcher, the coverage of the acceptance criteria, the lists of priority 1, 2, and 3, the open technical risks, the approvals of the team that are not on record (G2 to G6), the files and the work of the next stage, and the readiness for the Code Generation plan. Two points are put to Xihe Xu together with the approval: (a) the label of the middle box of the sketch names a PDF view, while DD-1 removed every PDF feature; the design keeps DD-1 and asks for a confirmation of this reading; (b) Continue to Next Stage approves the Functional Design as acting owner of U4 and opens the U4 Code Generation plan (Part 1 of Code Generation) only; it does not approve RC-4 for the team, does not close G2 to G6, and does not authorize a paid model call, a commit, or a push. The design is reported as checked on paper and against the code of U0 to U3; nothing of it is reported as built, run, or seen in a browser."
+**Context**: CONSTRUCTION - Functional Design U4: functional-design rule Step 7 (completion message with two options, logged before asking) and Step 8 (waiting for the explicit approval of Xihe Xu; plan Step 17).
+
+---
+## Functional Design - U4 API, Web Page, Launcher, and Evaluation: Approval by Xihe Xu; New Page Layout; Code Generation Authorized Without a Separate Approval of the Plan
+**Timestamp**: 2026-12-16T04:38:55Z
+**User Input**: "# 正式批准 U4 Functional Design，并授权直接完成 U4 代码生成
+
+我是 Xihe Xu，作为 U4 的代理负责人（Acting Owner），现正式批准 U4 的 Functional Design，并授权你立即进入 Code Generation 阶段。
+
+本次授权包含：
+
+1. Functional Design 最终审批记录。
+2. UI 布局调整。
+3. Code Generation Planning。
+4. Code Generation Implementation。
+5. Unit Tests。
+6. Integration Tests。
+7. Offline Verification。
+8. Bug Fixing and Optimization。
+9. Code Summary。
+
+本次对 U4 的 AI-DLC 流程作出明确授权调整：
+
+你仍然需要生成完整的 Code Generation Plan，但无需在生成计划后暂停等待我再次审批。
+
+请将本次授权记录为 U4 开发计划与实施连续执行的流程例外，不得声称我已经逐条审阅尚未生成的计划。
+
+完成计划后立即开始实际编写代码。
+
+除非遇到重大架构冲突、必须增加付费调用、需要修改其他单元的生产代码或其他无法自行解决的阻塞性问题，否则持续执行，直到完成全部 Must 功能及对应测试。
+
+本次沟通使用中文，正式文档、代码、代码注释及用户界面均使用英文。
+
+==================================================
+一、正式批准 Functional Design
+==================================================
+
+批准以下四份文档的核心功能设计：
+
+- business-logic-model.md
+- business-rules.md
+- domain-entities.md
+- frontend-components.md
+
+继续执行：
+
+- DC-1
+- DC-2
+- UC-9
+- DD-1
+
+UI 布局按照本次最新指令进行调整。
+
+完成 Functional Design Plan 的 Step 17，更新 audit.md、aidlc-state.md 和相关计划文件。
+
+保留所有历史记录。
+
+G2、G3、G4、G5、G6 继续保持开放状态，不得代表其他成员批准任何事项。
+
+按照之前的决定继续推进可独立完成的工作。
+
+==================================================
+二、取消手绘草图，重新设计整个 UI 布局
+==================================================
+
+正式取消之前手绘草图作为设计和验收依据的要求。
+
+无需再参考手绘草图，也无需保持之前固定的 20% / 45% / 35% 三栏布局。
+
+以本次重新设计的研究工作空间为新的 UI 方向。
+
+请打开并参考以下新版原型：
+
+aidlc-docs/construction/plans/u4-workspace-preview.html
+
+旧原型和手绘草图的讨论仅作为历史记录保留。
+
+最终产品定位：
+
+ReportTrace
+AI-Powered Financial Research Workspace
+
+我希望最终产品具有专业金融研究工具的视觉品质，并结合现代 AI Research Assistant 的交互体验。
+
+### 1. 顶部导航与研究范围
+
+显示：
+
+- ReportTrace 品牌名称及简洁 Logo
+- Report Library 入口
+- 当前公司名称及 Ticker
+- 当前选中的财年
+- Single-Year / Comparison Mode
+- Backend / Library Status
+
+顶部保持简洁，避免占用过多垂直空间。
+
+### 2. Report Library
+
+采用 Streamlit 原生可折叠侧边栏。
+
+包含：
+
+- 公司搜索
+- 公司名称及 Ticker
+- 可用财年
+- Fiscal Year End Date
+- 年报选择
+- 最多三个财年的多选
+- 当前 AI 检索范围
+- 当前阅读报告标记
+
+用户完成选择后，可以折叠侧边栏，让主要研究区域获得更多空间。
+
+### 3. 主区域左侧 — AI Research Assistant
+
+默认占主区域约 55%。
+
+作为用户最主要的操作区域。
+
+包含：
+
+- Chat History
+- User Question
+- AI Response
+- Real-Time Research Steps
+- Structured Financial Answer
+- Financial Figures Table
+- Multi-Year Comparison Table
+- Original Quotes
+- Missing Information
+- Interactive Citation Buttons
+- Suggested Questions
+- Follow-up Question Input
+- Clear Conversation
+
+研究步骤使用可展开区域。
+
+财务表格清晰对齐，数字使用一致的显示格式。
+
+重要财务数字和引用应具有明确的视觉层次。
+
+### 4. 主区域右侧 — Document Viewer
+
+默认占主区域约 45%。
+
+包含：
+
+- 当前阅读的公司、财年和报告类型
+- 原始 SEC Filing 链接
+- 财年切换
+- 章节导航
+- Evidence Card
+- 原文阅读区域
+- Evidence Highlighting
+- Previous / Next Section
+- Back to Previous Evidence
+
+用户点击左侧回答中的引用时，右侧自动切换至对应报告，并定位和高亮可靠的证据。
+
+不同区域尽可能独立滚动。
+
+阅读报告不得改变 AI 的检索范围或当前 Conversation ID。
+
+### 5. 视觉设计要求
+
+整体风格采用现代、简洁、专业的金融研究工作空间。
+
+- 使用浅色背景及白色内容区域。
+- 使用深蓝色作为主要文字颜色。
+- 使用蓝色作为主要交互颜色。
+- 使用青绿色突出证据及来源。
+- 使用浅黄色或清晰的强调色高亮原文数字。
+- 使用适当的圆角、边框、留白和分隔线。
+- 保持一致的字体、字号和间距。
+- 避免过度装饰和大面积无意义空白。
+- 避免直接呈现未经设计的 Streamlit 默认页面。
+- 不使用无意义的 Emoji 代替专业 UI 图标。
+
+优先适配：
+
+- 1440 × 900
+- 1920 × 1080
+- 普通笔记本电脑屏幕
+
+允许在 Streamlit 支持的范围内使用经过合理控制的 CSS 优化视觉效果。
+
+不引入 JavaScript，不增加其他前端框架。
+
+新版 HTML 原型仅作为设计参考。
+
+正式产品必须使用真实后端数据和真实交互逻辑，不能直接嵌入静态原型冒充产品。
+
+### 6. 同步设计文档
+
+由于布局发生变化，请同步更新涉及布局的设计内容，包括：
+
+- FR-12.1 的待审批变更提案
+- BR-U4-71
+- frontend-components.md
+- business-logic-model.md
+- 对应的页面测试及人工验证标准
+- 原 Functional Design Plan 的布局决策记录
+
+通过注明日期的变更说明保留历史决策。
+
+RC-4 仍然保持团队审批 Pending。
+
+无需重新进行全部 17 个设计问题的审批。
+
+==================================================
+三、彻底取消 PDF 功能
+==================================================
+
+继续执行 DD-1。
+
+不需要：
+
+- PDF Reader
+- PDF Download
+- PDF Generation
+- HTML to PDF
+- PDF Rendering
+- PDF Annotation
+- PDF Page Navigation
+- PDF Coordinates
+
+采用已批准的 C1 + V1 方案。
+
+通过现有数据库中的年报原文实现 Document Viewer 和 Interactive Evidence Linking。
+
+如果 V1 在真实浏览器中存在兼容性问题，则采用 V2 作为降级方案。
+
+==================================================
+四、立即开始实际代码生成
+==================================================
+
+请先生成：
+
+aidlc-docs/construction/plans/u4-api-web-launcher-evaluation-code-generation-plan.md
+
+计划中包含完整的开发步骤、文件路径、依赖关系、测试编号及完成标准。
+
+完成后立即按照计划实施代码，无需再次等待我的确认。
+
+建议按照以下顺序推进。
+
+Phase 1 — Runtime and Infrastructure
+
+- Runtime
+- Configuration
+- Dependency Injection
+- ConversationRegistry
+- QuestionService Integration
+- Library Readiness
+- Resource Lifecycle
+- Error Handling
+
+Phase 2 — FastAPI Backend
+
+- Application Factory
+- Health Check
+- Companies API
+- Reports API
+- Question API
+- NDJSON Streaming
+- Conversation Management
+- Evidence API
+- Figures API
+- Document API
+- Request and Response Schemas
+- API Contract Tests
+
+Phase 3 — Document Viewer and Evidence Linking
+
+- Stored Report Reader
+- Safe Document Rendering
+- Section Navigation
+- Evidence ID Anchors
+- Citation Resolution
+- Passage Highlighting
+- Quoted Figure Highlighting
+- Calculation Source Tracing
+- Evidence Cards
+- Fallback Mechanisms
+
+Phase 4 — Streamlit Frontend
+
+- Application Entry
+- Theme and Styling
+- Session State
+- HTTP Client
+- Header
+- Report Library
+- AI Research Assistant
+- Document Viewer
+- Interactive Evidence Linking
+- Streaming Research Steps
+- Comparison Mode
+- Loading States
+- Empty States
+- Error States
+
+Phase 5 — Launcher
+
+- Backend Startup
+- Streamlit Startup
+- Port Checking
+- Health Checking
+- Process Management
+- Environment Isolation
+- Graceful Shutdown
+
+最终实现通过以下命令启动整个应用：
+
+uv run reporttrace
+
+Phase 6 — Evaluation Infrastructure
+
+- Question Schema
+- Question Loader
+- Evaluation Runner
+- Evaluation Metrics
+- Retrieval Evaluation
+- Rating Sheets
+- Adjudication
+- Evaluation Report
+- Evaluation CLI
+- Offline Test Fixtures
+
+Phase 7 — Testing and Integration
+
+- Unit Tests
+- Integration Tests
+- Contract Tests
+- Streamlit AppTest
+- Acceptance Tests
+- Regression Tests
+- Offline End-to-End Verification
+- Bug Fixing
+- Documentation
+- Code Summary
+
+请采用增量开发方式。
+
+每完成一个模块，立即执行对应测试，解决发现的问题，再继续下一个模块。
+
+==================================================
+五、最重要的核心创新
+==================================================
+
+Interactive Evidence Linking 是本产品最重要的展示功能之一。
+
+请确保最终能够完成以下完整流程：
+
+1. 用户选择公司。
+2. 用户选择一个或多个财年。
+3. 用户输入财务研究问题。
+4. AI 实时展示研究过程。
+5. AI 调用已有工具。
+6. AnswerChecker 验证回答。
+7. 页面展示结构化回答。
+8. 用户点击引用或财务数字。
+9. 右侧阅读器打开对应的年报。
+10. 自动定位可靠的段落或表格证据。
+11. 高亮相关原文。
+12. 展示 Evidence Card。
+13. 用户能够查看上下文及 SEC 原始文件。
+14. 用户能够返回并继续追问。
+
+必须支持：
+
+- Passage Evidence
+- Financial Figure Evidence
+- Calculation Evidence
+- Missing Evidence Fallback
+
+禁止通过简单的数字字符串匹配进行错误定位。
+
+必须严格验证公司、来源报告、财年、指标、单位、数量级及金额。
+
+无法可靠定位时，显示证据卡片和可用上下文。
+
+绝不编造证据位置、数字或引用。
+
+==================================================
+六、严格复用已有 U0–U3 代码
+==================================================
+
+开发前重新检查实际源代码，以真实接口为依据。
+
+必须复用：
+
+- Existing Domain Entities
+- Existing Settings
+- U1 Storage and Retrieval
+- U2 EvidenceRecord
+- U2 AnswerChecker
+- U3 QuestionService
+- U3 ConversationRegistry
+- Existing Model Builders
+- Existing Financial Tools
+- Existing Logging Infrastructure
+
+禁止：
+
+- 创建第二个 AI Agent。
+- 重复实现已有财务计算逻辑。
+- 绕过 AnswerChecker。
+- 直接在 UI 中访问数据库。
+- 修改 U0–U3 的生产代码。
+- 引入未经批准的新依赖。
+- 修改 tech-env.md。
+
+同时重点验证：
+
+- 会话之间的证据隔离。
+- 历史证据对当前 Retrieval 指标的影响。
+- API 流式连接中断后的资源释放。
+- Conversation 清除及重新建立。
+- 财务数字评测时的指标、年份、单位和金额一致性。
+- 表格年份定位与 U3 验证逻辑的一致性。
+
+==================================================
+七、数据库与付费 API 限制
+==================================================
+
+继续使用现有的 live-check 数据库进行开发和离线验证。
+
+当前包含：
+
+- Apple
+- NVIDIA
+- Walmart
+- 3 家公司
+- 7 份报告
+
+生产代码必须兼容未来完整数据库。
+
+禁止硬编码公司、年份、报告数量和财务数字。
+
+本次允许你：
+
+- 编写全部 U4 生产代码。
+- 编写测试代码。
+- 创建离线测试 Fixture。
+- 使用 Fake Model 和 Mock Dependencies。
+- 运行本地自动化测试。
+- 启动本地 FastAPI 和 Streamlit。
+- 进行不产生费用的页面与端到端验证。
+- 修复本次实现中发现的 Bug。
+
+本次不允许：
+
+- 调用付费 API。
+- 调用真实 LLM。
+- 重新下载 SEC 文件。
+- 重新执行完整 Ingestion。
+- 重新生成 Embeddings。
+- 修改现有数据库内容。
+- 输出或泄露密钥。
+- 修改 .env。
+- Git Commit。
+- Git Push。
+
+如果完整的真实模型验证需要付费调用，请先完成所有可以离线完成的工作，最后单独列出需要授权的调用次数和原因。
+
+==================================================
+八、测试及质量要求
+==================================================
+
+按照已完成的 Functional Design 实施测试。
+
+现有设计包含：
+
+- 123 条 Business Rules
+- 222 个 Planned Tests
+- 214 个 Automated Tests
+- 8 个 Manual Verification Checks
+- 59 条 Acceptance Criteria
+
+优先完成：
+
+- 118 条 Must Business Rules
+- 197 个 Must Automated Tests
+- 8 个 Must Manual Checks 对应的验证准备
+
+剩余 17 个 If Time 自动化测试随对应功能实施。
+
+允许合理使用参数化测试，但保留测试编号和需求映射。
+
+在开发过程中持续执行项目已有的：
+
+- pytest
+- Ruff
+- mypy
+- Coverage Checks
+
+以 pyproject.toml 和现有项目规范为准。
+
+不得通过删除测试、降低标准、忽略异常或伪造结果来获得通过状态。
+
+发现已有代码的问题时，先区分是否由 U4 引起。
+
+未经授权不要修改其他单元的生产代码。
+
+==================================================
+九、开发优先级
+==================================================
+
+第一优先级：Must
+
+确保整个产品真正能够启动、操作、展示和验证。
+
+第二优先级：If Time
+
+- Filed Figure 精确定位
+- Document Search
+- Zoom
+- Fit to Width
+- Enlarge Viewer
+- Stop Control
+
+第三优先级：Optional
+
+- 其他交互体验优化
+- C2 Original HTML Layout
+
+完成全部 Must 功能后，如果时间和上下文允许，可以继续实施 If Time 功能。
+
+不要为了实现次要功能影响核心产品的稳定性。
+
+==================================================
+十、持续执行与最终交付
+==================================================
+
+本次要求实际完成 U4 代码开发。
+
+不要仅仅生成计划。
+不要仅仅输出示例代码。
+不要停留在设计说明。
+不要在每个 Phase 结束时等待我的确认。
+不要重复询问已经回答过的问题。
+
+直接在现有项目目录下创建和编辑实际代码文件。
+
+在开发过程中持续更新 Code Generation Plan 的完成状态、audit.md 和 aidlc-state.md。
+
+如果上下文不足，请保存当前进度、已完成步骤、测试结果及下一步，并在上下文恢复后继续执行。
+
+尽可能一次完成所有授权范围内的开发工作。
+
+最终请用中文向我汇报：
+
+1. 实际完成了哪些模块。
+2. 新增和修改了哪些文件。
+3. 哪些功能已经可以使用。
+4. 如何通过一条命令启动应用。
+5. 如何访问前端页面。
+6. 如何使用报告库和 AI Assistant。
+7. Interactive Evidence Linking 的实际实现情况。
+8. 自动化测试通过、失败及跳过数量。
+9. Ruff、mypy 和 Coverage 结果。
+10. 已完成的离线验证。
+11. 尚未完成的人工浏览器验证。
+12. 尚未完成的功能及原因。
+13. 是否产生任何付费调用。
+14. 是否需要进一步授权真实 API 测试。
+15. 当前是否具备进入 Build and Test 的条件。
+
+所有测试结果必须以真实执行记录为依据。
+
+最终等待我的 Code Generation 最终验收，不要自行记录最终审批。
+
+现在立即开始生成代码并持续执行。"
+**AI Response**: "Read as five things. (1) The approval of the U4 Functional Design by Xihe Xu as acting owner of U4 (plan Step 17): the four design documents are approved in their core, DC-1, DC-2, UC-9, and DD-1 stay in force. The approval is that of one member; G2, G3, G4, G5, and G6 stay open and nothing is recorded for another member. (2) Decision DD-2 on the layout: the hand-drawn sketch is withdrawn as a basis of design and acceptance, the fixed 20% / 45% / 35% layout is dropped, and the page follows the new reference prototype aidlc-docs/construction/plans/u4-workspace-preview.html, which Xihe Xu placed in the repository: a compact top bar with brand, library entry, company, ticker, years, mode, and status; the Report Library in the native collapsible sidebar; the AI Research Assistant at the left of the main area (about 55%); the Document Viewer at the right (about 45%). The documents that describe the layout get dated change notes and the earlier text is kept; RC-4 stays pending; the 17 questions are not asked again. The question about the label of the sketch needs no answer any more: the sketch is withdrawn and DD-1 is confirmed. (3) A process exception for U4: the Code Generation plan is written in full, but the work goes on from the plan to the code without a stop for an approval of the plan. This is recorded as an exception that Xihe Xu ordered; it is not recorded as an approval of the plan, which Xihe Xu has not read. (4) The authorization to write all code and tests of U4, to run the local checks, to start FastAPI and Streamlit locally, and to verify offline; with these limits: no paid API call, no real model, no download, no ingestion, no new embeddings, no change of the library, of .env, of tech-env.md, or of production code of U0 to U3, no new dependency, no commit, no push. (5) The final acceptance of the code stays with Xihe Xu and is not recorded by the AI."
+**Context**: CONSTRUCTION - Functional Design U4: functional-design rule Step 9 (approval recorded; plan Step 17). Then Code Generation U4, Part 1 (Planning) and Part 2 (Generation), run without a stop between them at the instruction of Xihe Xu.
+
+---
+## Functional Design - U4: Approval Recorded; Decision DD-2 Applied as Dated Notes
+**Timestamp**: 2026-12-16T04:46:01Z
+**User Input**: "None in this entry. The work follows the message of Xihe Xu of 2026-12-16T04:38:55Z, logged above."
+**AI Response**: "Step 17 of the U4 Functional Design plan is marked done with the approval of Xihe Xu, acting owner of U4, of 2026-12-16T04:38:55Z (plan Section 14.8). Decision DD-2 (layout) is written as dated notes, with the earlier text kept: frontend-components.md Section 14 (top bar; Report Library in the native sidebar; AI Research Assistant left, about 55%; Document Viewer right, about 45%; palette of the reference prototype aidlc-docs/construction/plans/u4-workspace-preview.html; one added text; feasibility), business-rules.md Section 22 (BR-U4-71 and BR-U4-122 as revised), business-logic-model.md Section 15 (PT-01, PT-09, PT-57, MV-1, MV-4 as revised; PT-59 added; 223 planned tests, 215 automated), requirements.md Section 16 (FR-12.1 of the proposal RC-4 as revised; RC-4 stays proposed, the approval of the team stays pending, G6). The sketch is withdrawn as a basis of design and acceptance; the question on its label is closed; DD-1 (no PDF) is confirmed. The reference prototype was read; it is a design reference and is not embedded in the product. aidlc-state.md is updated. No approval of another member is recorded: G2, G3, G4, G5, and G6 stay open."
+**Context**: CONSTRUCTION - Functional Design U4: functional-design rule Step 9 (approval recorded, progress updated).
+
+---
+
+## Code Generation - U4 API, Web Page, Launcher, and Evaluation: Plan Written (Part 1); Generation Starts Without a Separate Approval of the Plan
+**Timestamp**: 2026-12-16T04:46:01Z
+**User Input**: "None in this entry. The work follows the message of Xihe Xu of 2026-12-16T04:38:55Z, logged above."
+**AI Response**: "The U4 Code Generation plan is written at aidlc-docs/construction/plans/u4-api-web-launcher-evaluation-code-generation-plan.md: the process exception and the limits of the stage, the unit context, seven details that the design left to the plan (among them: a real evaluation run is bounded by a stated number of model requests that the call budget of U3 enforces), the files of the code and of the tests with their test IDs, the rule for a finished step, 19 steps in seven phases (runtime; backend; document viewer and evidence linking; page in the layout of DD-2; launcher; evaluation; testing, run verification, priority 2, documentation), the build order, what is verified how for the concerns that the request names, the risks, the completion criteria, and a progress log. By the rule of the workflow the plan would now wait for an approval. Xihe Xu ordered that the work goes on without this stop. This is recorded as a process exception ordered by Xihe Xu, not as an approval of the plan: no approval prompt is shown, and Xihe Xu has not read the plan. Part 2 (Generation) starts now. Limits that stay in force: no paid API call, no real model, no download, no ingestion, no new embeddings, no change of the library, of .env, of tech-env.md, of the dependencies, or of production code of U0 to U3, no commit, no push."
+**Context**: CONSTRUCTION - Code Generation U4: code-generation rule Steps 1 to 5 (plan written and summarized); Steps 6 to 8 (approval prompt, wait, response) are replaced by the process exception; Step 10 (generation) starts.
+
+---
+
+## Code Generation - U4 (Part 2, progress: Steps 1 to 9)
+**Timestamp**: 2026-12-16T05:19:50Z
+**User Input**: "(no new user input; progress record of the generation that runs under the process exception ordered by Xihe Xu on 2026-12-16T04:38:55Z)"
+**AI Response**: "Steps 1 to 9 of the U4 Code Generation plan are marked done; the plan itself is still not approved by anyone. Written: src/reporttrace/runtime.py; src/reporttrace/api/ (errors, schemas, dependencies, reports, document, locating, sources, app, and the routers health, library, evidence, questions); tests/fakes/u4.py; tests/unit/test_runtime.py; tests/unit/api/ (schemas, contracts, errors, locating, document, sources, static); tests/integration/test_api.py, test_api_questions.py, test_api_evidence.py. Real results of this session: 354 passed, 0 failed, 0 skipped for these files (UT-A-01 to UT-A-63, IT-A-01 to IT-A-33); ruff check and ruff format --check clean on them; mypy reports no issues in 65 source files. Faults found and fixed in U4 code: (1) a request that is not valid got 503 instead of 422 without a library; the guards are now called inside the endpoints after the validation; (2) one test of the runtime was skipped on Windows and now runs on a written library. Two static checks were first too strict and were corrected: reuse of the number helpers of U2 is allowed, and a variable name is not an import. Noted deviation from the wording of UT-A-61: pydantic_core is allowed, and runtime.py names two langchain_core types inside TYPE_CHECKING only. The launcher (Step 12) was written by a subagent and checked again: 54 passed, 1 failed (the entry point of reporttrace-eval does not exist yet), so Step 12 stays open. The evaluation package (Step 13) is still being written by a second subagent; nothing is claimed about it. No production code of U0 to U3, no dependency, no tech-env.md, and no .env was changed. No paid API call, no real model call, no download, no ingestion, no new embeddings, no change of data/, no commit, no push. G2, G3, G4, G5, and G6 stay open."
+**Context**: CONSTRUCTION - Code Generation U4, Part 2 (Generation); plan Steps 1 to 9 marked [x], Section 10 of the plan filled with the real numbers.
+
+---
+
+## Code Generation - U4 (Part 2, progress: Steps 12 to 14)
+**Timestamp**: 2026-12-16T05:57:18Z
+**User Input**: "(no new user input; progress record of the generation that runs under the process exception ordered by Xihe Xu on 2026-12-16T04:38:55Z)"
+**AI Response**: "Steps 12, 13 and 14 of the U4 Code Generation plan are marked done; the plan itself is still not approved by anyone. Step 12: tests/unit/test_launcher.py 55 passed, 0 failed (UT-L-01 to UT-L-10). Step 13: the evaluation package src/reporttrace/evaluation/ with its fixture and tests was written by a subagent and checked again in the main session: 145 passed (UT-E-01 to UT-E-18, IT-E-01 to IT-E-03), ruff and mypy clean; the real model is built only after --confirm-real-model; no question set of the team was written or invented. Step 14: tests/acceptance/test_u4_real_library.py 6 passed (AT-U4-01 to AT-U4-06) on a temporary copy of data/live-check with the scripted model. Static checks on every U4 source file: 190 passed. Steps 10, 11, 15 to 19 are still open; the page tests PT-01 to PT-59 are still being written. No production code of U0 to U3, no dependency, no tech-env.md, and no .env was changed. No paid API call, no real model call, no download, no ingestion, no new embeddings, no change of data/, no commit, no push. G2, G3, G4, G5, and G6 stay open."
+**Context**: CONSTRUCTION - Code Generation U4, Part 2 (Generation); plan Steps 12 to 14 marked [x], Section 10 of the plan extended with the real numbers.
+
+---
+
+## Code Generation - U4 (Part 2, progress: Step 16 and interim Step 15)
+**Timestamp**: 2026-12-16T06:19:00Z
+**User Input**: "(no new user input; progress record of the generation that runs under the process exception ordered by Xihe Xu on 2026-12-16T04:38:55Z)"
+**AI Response**: "Step 16 of the U4 Code Generation plan is marked done. The product was started with uv run reporttrace on the local library without any model call, and checked by the AI in headless Microsoft Edge (not by a person); a scratch harness ran the real backend on a copy of the library with the scripted test model to see answers, citations, marks, the figure location, Clear, and a failed question in the real page; the page requested only 127.0.0.1. Five faults of the page found in the browser were fixed in src/reporttrace/ui/theme.py and views.py (logo, heights, toolbar rows, folding library groups, avatar colours). An interim run of the whole suite found an exhaustion of open files caused by Chroma systems kept open across test modules; it was fixed in tests/conftest.py (test code only). README.md got a short section on how to run ReportTrace. The manual checks MV-1 to MV-8 by a person are not done. Steps 10, 11, 15, 17, 18 and 19 are still open; the page tests are still being written. No production code of U0 to U3, no dependency, no tech-env.md, and no .env was changed. No paid API call, no real model call, no download, no ingestion, no new embeddings, no change of data/, no commit, no push. G2, G3, G4, G5, and G6 stay open."
+**Context**: CONSTRUCTION - Code Generation U4, Part 2 (Generation); plan Step 16 marked [x], Section 10 of the plan extended.
+
+---
+
+## Code Generation - U4 (Part 2, user instruction to finish)
+**Timestamp**: 2026-12-16T06:35:46Z
+**User Input**: "好的，请继续完成剩余工作。
+
+等待前端测试完成后，确认 PT-31 已修复，重新运行完整测试套件，并修复发现的问题。
+
+完成后更新 Code Summary、aidlc-state.md、audit.md 和开发计划，向我汇报最终测试结果、功能完成情况及剩余未验证事项。
+
+暂时不要调用付费 API，不要 Commit 或 Push。
+
+全部完成后等待我正式验收 U4。"
+**AI Response**: "Continue: wait for the page tests (PT-01 to PT-59), confirm that PT-31 passes, run the whole suite, fix what it finds, update the code summary, aidlc-state.md, audit.md, and the plan, report the final results, and wait for the formal acceptance of U4 by Xihe Xu. No paid API call, no commit, no push."
+**Context**: CONSTRUCTION - Code Generation U4, Part 2 (Generation); instruction of Xihe Xu. It is not an acceptance of the U4 code.
+
+---
+
+## Code Generation - U4 (Part 2 complete) - Approval Prompt
+**Timestamp**: 2026-12-16T06:43:01Z
+**User Input**: "(no new user input; the instruction of Xihe Xu of 2026-12-16T06:35:46Z is carried out)"
+**AI Response**: "Steps 10, 11, 15, 17, 18 and 19 of the U4 Code Generation plan are marked done; all 19 steps are marked. The page tests PT-01 to PT-59 (138 cases) were written by a subagent and checked again: 138 passed; PT-31 passes (a calculation card opened from a sentence shows the result of the answer's figure row; the result and the unit are two fields). Whole suite: ruff check and ruff format --check clean (173 files), mypy no issues in 72 source files, pytest 1,852 passed, 0 failed, 0 skipped, coverage 99% of 7,319 statements; the U4 modules measured 99% of 2,757 statements. The code summary aidlc-docs/construction/u4-api-web-launcher-evaluation/code/code-summary.md, the plan, and aidlc-state.md are updated. Not done: the manual checks MV-1 to MV-8 by a person; any check with the real model. No paid API call, no real model call, no download, no ingestion, no new embeddings, no change of data/ or .env, no commit, no push. A ReportTrace backend and page that the AI did not start (started 2026-12-16T06:29:31Z) were found running on ports 8000 and 8501 and were left alone. Approval prompt presented to Xihe Xu: the standardized completion message of Code Generation with the two options Request Changes and Continue to Next Stage. G2, G3, G4, G5, and G6 stay open; no approval is recorded by the AI."
+**Context**: CONSTRUCTION - Code Generation U4, Part 2 complete; plan Steps 10, 11, 15, 17, 18, 19 marked [x]; waiting for the acceptance of Xihe Xu.
+
+---
+
+## Code Generation - U4 - Approval
+**Timestamp**: 2026-12-16T06:49:06Z
+**User Input**: "Continue to Next Stage - Approve code generation and proceed to Build & Test"
+**AI Response**: "The U4 Code Generation is recorded as approved by Xihe Xu, acting owner of U4, at this timestamp, in the words above. The approval covers the code, the tests, and the code summary as they stand in the working tree (checks of 2026-12-16T06:43:01Z: 1,852 tests pass, coverage 99%). It is not an approval by Jiayi Luo or by the team: G5 (the confirmation of the owner of U4) and G6 (RC-4) stay open, as do G2, G3, and G4. The manual checks MV-1 to MV-8 and any check with the real model are still not done. The next stage, Build and Test, starts now."
+**Context**: CONSTRUCTION - Code Generation U4 approved by Xihe Xu (acting owner); transition to Build and Test.
+
+---
+
+## Build and Test Stage
+**Timestamp**: 2026-12-16T07:04:41Z
+**Build Status**: Success
+**Test Status**: Pass
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- security-test-instructions.md
+- e2e-test-instructions.md
+- build-and-test-summary.md
+
+**User Input**: "(no new user input; the instruction of Xihe Xu of 2026-12-16T06:49:06Z is carried out)"
+**AI Response**: "Build: uv lock --check (141 packages) and uv sync --locked (no change) pass offline; uv build makes reporttrace-0.1.0-py3-none-any.whl (87 files) and reporttrace-0.1.0.tar.gz, with no .env, data, database, or test inside; the three commands print their usage. Checks: ruff check and ruff format --check clean (173 files); mypy strict no issues in 72 source files. Tests: unit 1,526, integration 163, acceptance on a read-only copy of data/live-check 25, page tests 138; whole suite 1,852 passed, 0 failed, 0 skipped, coverage 99% of 7,319 statements (tools 99%, agent 99%, storage 100%, ingestion 99%, api 99%, evaluation 100%). Security checks of NFR-3 and NFR-4 that run offline pass; a dependency vulnerability scan was not run; observation: .env.example (U0) carries non-secret defaults for nine variables, not changed. Speed: an offline measurement without model time (scripted model) gave a median of 197.5 ms for a question with the real tools and the real answer check; the speed target itself is not measured (needs the real model and the team question set). Not done: MV-1 to MV-8 by a person; any real-model check; the evaluation run. While writing the instructions, the AI found that its own text edits made through the Windows Store python stub had not applied; they were made again with the editor and every statement was checked against the code. No paid API call, no real model call, no SEC download, no ingestion, no new embeddings, no change of data/, .env, tech-env.md, the dependencies, or the production code of U0 to U4 in this stage; no commit, no push."
+**Context**: CONSTRUCTION - Build and Test complete; aidlc-state.md updated; waiting for the approval of Xihe Xu.
+
+---
+
+## Build and Test - Approval Prompt
+**Timestamp**: 2026-12-16T07:04:41Z
+**User Input**: "(no new user input)"
+**AI Response**: "Approval prompt presented to Xihe Xu: the standardized completion message of Build and Test, pointing to aidlc-docs/construction/build-and-test/build-and-test-summary.md, with the two options Request Changes and Approve & Continue (proceed to Operations). G2, G3, G4, G5, and G6 stay open; no approval is recorded by the AI."
+**Context**: CONSTRUCTION - Build and Test; approval prompt logged before it is shown.
+
+---
+
+## Build and Test - Approval
+**Timestamp**: 2026-12-16T07:07:20Z
+**User Input**: "Approve & Continue - Approve build and test results and proceed to Operations"
+**AI Response**: "The Build and Test results are recorded as approved by Xihe Xu at this timestamp, in the words above: the build, the 1,852 passing tests, coverage 99%, and the seven instruction files in aidlc-docs/construction/build-and-test/. It is not an approval by the other members: G2, G3, G4, G5, and G6 stay open. The speed target, the real-model checks, the evaluation run, MV-1 to MV-8, and a dependency vulnerability scan are still not done. aidlc-state.md marks Build and Test approved and the lifecycle at Operations; build-and-test-summary.md carries the approval line. Operations is a placeholder in AI-DLC v1.0.1 (operations/operations.md: the workflow ends after Build and Test), so no work is executed in it. No paid API call, no commit, no push."
+**Context**: CONSTRUCTION - Build and Test approved by Xihe Xu; transition to OPERATIONS (placeholder); the AI-DLC workflow is complete.
+
+---
+
+## Workflow End - Commit and Push
+**Timestamp**: 2026-12-16T07:14:41Z
+**User Input**: "全部push到github吧 整体流程结束"
+**AI Response**: "Xihe Xu ends the workflow and asks for all the work to be pushed to GitHub. The AI commits the whole working tree after beec25f in one commit (the U3 Code Generation with UC-6 and UC-7, the UC-4 change of domain.py, the U4 Functional Design and Code Generation, the Build and Test instructions, README, the plans, aidlc-state.md, and this log) and pushes it with the two local commits 1628379 and beec25f to the branch XU on GitHub, which fast-forwards; main on GitHub is not changed, so that the team can review the work in a pull request first. Before the commit, the files were scanned: no key, contact string, .env, database, or library file is included (only the test placeholders). The last checks are those of Build and Test (1,852 tests pass); no code changed since. The result of the push is reported in the conversation. No approval of another member is recorded: G2, G3, G4, G5, and G6 stay open."
+**Context**: OPERATIONS (placeholder) - the AI-DLC workflow is ended by Xihe Xu; commit and push at the request of Xihe Xu.
+
+---

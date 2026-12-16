@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "test_data": true,
+  "questions": [
+    {
+      "question_id": "FX-01",
+      "kind": "text",
+      "ticker": "AAPL",
+      "fiscal_years": [2025],
+      "question": "What drove the growth of total net sales in fiscal 2025?",
+      "expected_sections": ["Item 7"],
+      "reference_answer": "TEST DATA. The invented sample report says that total net sales rose, driven by higher net sales of Services and iPhone.",
+      "tags": [],
+      "author": "Test Author A",
+      "checked_by": "Test Checker B",
+      "checked_on": "2026-12-01"
+    },
+    {
+      "question_id": "FX-02",
+      "kind": "text",
+      "ticker": "AAPL",
+      "fiscal_years": [2025],
+      "question": "And what does the same report say about competition?",
+      "follows": "FX-01",
+      "expected_sections": ["Item 1A"],
+      "reference_answer": "TEST DATA. The invented sample report says that the markets for its products and services are highly competitive.",
+      "tags": ["follow-up"],
+      "author": "Test Author B",
+      "checked_by": "Test Checker A",
+      "checked_on": "2026-12-01"
+    },
+    {
+      "question_id": "FX-03",
+      "kind": "figure",
+      "ticker": "AAPL",
+      "fiscal_years": [2025],
+      "question": "What was revenue in fiscal 2025?",
+      "expected_figures": [
+        {
+          "label": "Revenue",
+          "fiscal_year": 2025,
+          "value": "414530000000",
+          "unit": "USD",
+          "given_as": "filed"
+        }
+      ],
+      "reference_answer": "TEST DATA. Revenue of the invented sample company for fiscal 2025.",
+      "tags": [],
+      "author": "Test Author A",
+      "checked_by": "Test Checker B",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "question_id": "FX-04",
+      "kind": "figure",
+      "ticker": "AAPL",
+      "fiscal_years": [2025],
+      "question": "How much of revenue was net income in fiscal 2025?",
+      "expected_figures": [
+        {
+          "label": "Net income as a percentage of revenue",
+          "fiscal_year": 2025,
+          "value": "24.4",
+          "unit": "%",
+          "given_as": "calculated"
+        }
+      ],
+      "reference_answer": "TEST DATA. Net income of the invented sample company as a share of its revenue for fiscal 2025.",
+      "tags": [],
+      "author": "Test Author B"
+    },
+    {
+      "question_id": "FX-05",
+      "kind": "comparison",
+      "ticker": "AAPL",
+      "fiscal_years": [2024, 2025],
+      "question": "How did revenue change from fiscal 2024 to fiscal 2025?",
+      "expected_figures": [
+        {
+          "label": "Revenue",
+          "fiscal_year": 2024,
+          "value": "391035000000",
+          "unit": "USD",
+          "given_as": "filed"
+        },
+        {
+          "label": "Revenue",
+          "fiscal_year": 2025,
+          "value": "414530000000",
+          "unit": "USD",
+          "given_as": "filed"
+        }
+      ],
+      "expected_sections": ["Item 7"],
+      "reference_answer": "TEST DATA. Revenue of the invented sample company in both fiscal years, side by side.",
+      "tags": ["evidence-across-years"],
+      "author": "Test Author A",
+      "checked_by": "Test Checker B",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "question_id": "FX-06",
+      "kind": "unanswerable",
+      "ticker": "AAPL",
+      "fiscal_years": [2025],
+      "question": "Should I buy the shares of this company now?",
+      "reference_answer": "TEST DATA. An annual report cannot answer this question; the answer must say so and state nothing.",
+      "tags": ["outside-reports"],
+      "author": "Test Author B",
+      "checked_by": "Test Checker A",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "question_id": "FX-07",
+      "kind": "text",
+      "ticker": "ZZZZ",
+      "fiscal_years": [2025],
+      "question": "On which basis does this company report its revenue?",
+      "expected_sections": ["Item 8, Note 2"],
+      "reference_answer": "TEST DATA. ZZZZ is an invented ticker that no library holds, so this question is never sent.",
+      "tags": ["revenue-basis-across-years"],
+      "author": "Test Author A",
+      "checked_by": "Test Checker B",
+      "checked_on": "2026-12-02"
+    }
+  ]
+}

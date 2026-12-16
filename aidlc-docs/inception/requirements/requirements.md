@@ -337,3 +337,36 @@ As listed in `vision.md`: comparing different companies in one question, adding 
 | F9 Questions the reports cannot answer | Must | FR-9.1 to FR-9.3 | | Honest gaps |
 | F10 Run log | Must | FR-10.1, FR-10.2 | Q19 | Speed |
 | F11 Evaluation | Must | FR-11.1 to FR-11.7 | Q20, Q21, Q22, Q23 | All |
+
+---
+
+## 16. Change Request RC-4 (2026-12-16): Document Viewer and Interactive Evidence Linking
+
+**State: proposed by Xihe Xu on 2026-12-16T03:22:00Z. The approval of the team is pending (open item G6).** The U4 Functional Design uses these requirements at the instruction of Xihe Xu, acting owner of U4. Sections 1 to 15 above are kept as approved; this section adds to them and changes none of their text. If the team refuses RC-4, the U4 design is revised through the workflow.
+
+### F12. Document viewer and evidence linking
+
+- **FR-12.1** Between the selection panel and the chat, the page has a document viewer. It shows one report of the library as the library stores it: every passage of the report, in order, under the titles of its sections.
+- **FR-12.2** The viewer names the company, the form, and the fiscal year with its end date. It says that it shows the text as stored in the library, and it links to the original filing on sec.gov. The user can move by section and can switch between the fiscal years of the company of the open report.
+- **FR-12.3** The report that the viewer shows (the active document) is independent of the selection (FR-2.3). Opening a report, switching the year in the viewer, or following a citation changes neither the selection nor the conversation. Only a change of the company or of the ticked years starts a new conversation (FR-2.5).
+- **FR-12.4** One click on a citation of a passage opens the report that holds the passage, goes to the passage, and shows its evidence card (FR-7.2). For a quote, exactly the characters that the answer check compared are highlighted. For a statement that cites a passage without a quote, the passage is marked as a whole and no words inside it are highlighted.
+- **FR-12.5** A figure quoted from the report text is marked at its table row and year column only when one cell of the cited passage writes the value and the heading of the table confirms the year. A filed figure (FR-7.4) is located in the text of its source report only when the company, the source report, the year of the column, the label of the row, the unit and scale, and the amount all agree. In every other case no place is marked: the card, the available context, and the link to the filing are shown, and the card says that the place was not located.
+- **FR-12.6** One click on a citation of a calculated value opens a card with the formula, the result, and each operand with its fiscal year and its source. Each operand opens its own card. The page computes nothing.
+- **FR-12.7** The viewer never changes a character of the report text. It invents no position, no highlight, and no page number: the stored reports have no pages. No PDF is produced, read, or shown.
+- **FR-12.8** The document comes from the backend through a read-only, validated endpoint. Report text is shown as text and is never run as markup or script. The document loads no outside resource. Nothing is downloaded from the SEC while the product answers a question or shows a document.
+- **FR-12.9** The user can go back to the place that was open before a citation was followed.
+- **FR-12.10** (Should; built only after every Must item) The user can search the open report, change the size of the text, fit the page to the width, and enlarge the viewer.
+- **FR-12.11** (Optional; considered only after every Must item is finished and tested) A second view shows the original layout of the filing, made safe.
+
+**Other sections.**
+- Section 7 (success metrics): unchanged.
+- Section 14 (out of scope): PDF of any kind is out of scope by the decision of Xihe Xu of 2026-12-16 (official PDF files, PDF made from HTML, a PDF reader, page numbers and coordinates of a PDF). "Uploaded PDFs" was already out of scope.
+- Section 15 (traceability): F12, priority Must for FR-12.1 to FR-12.9, Should for FR-12.10, Optional for FR-12.11; stories US-10.1 to US-10.4 (`stories.md` Section 10); it serves the metric "Quote accuracy" by making every quote easy to check.
+- FR-2.1 and FR-3.1 are unchanged: the selection panel stays in the sidebar and the chat stays beside it, with the viewer between them.
+
+**Note of 2026-12-16 (decision DD-2 of Xihe Xu, 04:38:55Z): the place of the viewer.** RC-4 stays proposed, and the approval of the team stays pending (G6). The proposal is changed in one point; the text above is kept as the record of the first proposal.
+
+- **FR-12.1 as revised:** Beside the chat, at the right of the main area, the page has a document viewer. It shows one report of the library as the library stores it: every passage of the report, in order, under the titles of its sections.
+- The last line above as revised: FR-2.1 and FR-3.1 are unchanged: the selection panel stays in the sidebar and the chat stays beside it; the viewer stands beside the chat, at its right.
+- The hand-drawn sketch and the fixed proportion 20% / 45% / 35% are no longer a basis of the proposal. The layout is described in `frontend-components.md` Section 14 of the U4 Functional Design.
+- FR-12.2 to FR-12.11, the stories US-10.1 to US-10.4, and their acceptance criteria are unchanged: none of them names a position or a proportion.

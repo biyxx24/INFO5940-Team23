@@ -237,3 +237,7 @@ U0 implements no acceptance criterion directly. It provides the foundation that 
 | Every supporting requirement (F1, F10, F11) is assigned | Pass |
 | Every derived rule D1 to D11 is assigned | Pass |
 | No criterion is implemented by a unit that comes before a unit it needs | Pass. Where a criterion also uses a later unit, for example U2 criteria shown by U4, the implementing unit tests its own part, and the end-to-end check in Build and Test covers the rest |
+
+Note (2026-12-16, owner of U4): Section 1 names Jiayi Luo as the owner of U4. On 2026-12-16T02:05:05Z Xihe Xu stated that Xihe Xu takes over U4; see the note at the end of `unit-of-work.md`. The confirmation of Jiayi Luo and of the team is not on record. The assignment of the acceptance criteria to the units is not changed. The text above is kept as approved.
+
+Note (2026-12-16, change request RC-4, proposed, approval of the team pending): the stories US-10.1 (6 criteria), US-10.2 (8), US-10.3 (3), and US-10.4 (3) of `stories.md` Section 10 are all implemented by U4, which is also their primary unit. They also use U1 (passages, sections, figures, filings), U2 (the comparison of quotes), and U3 (the table rows of a passage, the evidence record of a conversation). They are not counted in the totals of Section 2 until the team approves RC-4. The text above is kept as approved.

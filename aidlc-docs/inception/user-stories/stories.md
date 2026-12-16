@@ -501,3 +501,73 @@ Each story was checked against the six INVEST criteria:
 | US-8.1 | US-3.1 | Pass | |
 | US-8.2 | US-8.1 | Pass | Split from US-8.1 so that the check and the gap list can be tested separately |
 | US-9.1 | US-3.1 | Pass | |
+
+---
+
+## 10. Change Request RC-4 (2026-12-16): Epic E10
+
+**State: proposed by Xihe Xu on 2026-12-16T03:22:00Z. The approval of the team is pending (open item G6).** These stories belong to feature F12 of `requirements.md` Section 16. Sections 1 to 9 above are kept as approved. All acceptance criteria below are assigned to U4.
+
+### Epic E10: Document viewer and evidence linking (F12)
+
+#### US-10.1 Read a report beside the chat
+
+- **Priority:** Must
+- **Requirements:** FR-12.1, FR-12.2, FR-12.3, FR-12.7, FR-12.8
+
+**Story:** As a research assistant, I want to read a report of the library next to the chat, so that I can see what the company wrote without leaving the page.
+
+**Acceptance criteria:**
+
+1. A click on the name of a report in the library opens that report in the viewer. The selection and the conversation are the same as before.
+2. The viewer names the company, the form, and the fiscal year with its end date, says that the text is shown as stored in the library, and links to the original filing on sec.gov.
+3. The viewer lists the sections of the report in order with their titles. A choice goes to the first passage of the section, and "previous" and "next" move by section.
+4. The document holds every stored passage of the report exactly once, in order, with every character as stored. It has no page numbers.
+5. The viewer has one tab for each fiscal year of the company of the open report. A switch changes only the report that is shown.
+6. Report text that looks like markup is shown as text. The document runs no script and loads no outside resource.
+
+#### US-10.2 Follow a citation into the report
+
+- **Priority:** Must
+- **Requirements:** FR-12.3, FR-12.4, FR-12.5, FR-12.7, FR-12.9, NFR-8.3
+
+**Story:** As a reviewer, I want one click on a citation to show me the cited place in the report, so that I can check a statement against what the company wrote.
+
+**Acceptance criteria:**
+
+1. A click on a citation of a passage opens the report that holds the passage, goes to the passage, marks it, and shows its evidence card.
+2. For a quote, exactly the characters that the answer check compared are highlighted. When the words cannot be found again, nothing inside the passage is highlighted and the card says so.
+3. A figure quoted from the report text is marked at its row and its year column only when one cell of the cited passage writes the value and the heading confirms the year. Otherwise the passage is shown without a claim about the row or the column.
+4. A click on a citation changes neither the selection nor the conversation.
+5. In a comparison, a citation of another fiscal year opens the report of that year.
+6. A citation of an earlier answer still opens its source after the selection has changed.
+7. "Back" returns the viewer to the place that was open before the click.
+8. When the viewer cannot show the document, the evidence card still shows the passage with its highlight.
+
+#### US-10.3 Trace a figure and a calculation to the filing
+
+- **Priority:** Must (criteria 1 and 3); Should (criterion 2)
+- **Requirements:** FR-12.5, FR-12.6, FR-12.7
+
+**Story:** As a reviewer, I want to follow a calculated value back to the filed figures it uses, so that I can check the arithmetic and its inputs.
+
+**Acceptance criteria:**
+
+1. A click on a citation of a calculated value opens a card with the formula, the result, and each operand with its fiscal year and its source. Each operand opens its own card. The page computes nothing.
+2. A filed figure is located in the text of its source report only when the company, the source report, the year of the column, the label of the row, the unit and scale, and the amount all agree. A row with the same amount and another label is not located. A report of another company or of another source year is never read.
+3. When no place is located, the card says so and still shows the figure, its source report, and the link to the filing.
+
+#### US-10.4 Find text and adjust the view
+
+- **Priority:** Should (built only after every Must item)
+- **Requirements:** FR-12.10
+
+**Story:** As a research assistant, I want to search the open report and adjust its size, so that I can read long reports comfortably.
+
+**Acceptance criteria:**
+
+1. A search returns hits only from the open report. A click on a hit opens it with the words marked.
+2. Changing the size of the text or fitting the page to the width changes only the look of the document, never its text.
+3. The viewer can be enlarged and restored.
+
+**INVEST note.** US-10.1 can be built and tested without the chat. US-10.2 depends on US-10.1 and US-3.1. US-10.3 depends on US-10.2, US-6.2, and US-7.2. US-10.4 depends on US-10.1.

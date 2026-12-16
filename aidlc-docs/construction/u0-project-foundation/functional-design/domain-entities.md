@@ -103,3 +103,21 @@ Requested by Xihe Xu during the members' review of U0 (cross-unit review, `audit
 | --- | --- |
 | `Selection.fiscal_years` is `tuple[int, ...]`, not `list[int]` | A list could be changed after the checks of Section 5 (for example by appending a fifth year), which also changed the hash of a selection used as a key. A tuple keeps a checked selection valid |
 | `Figure` gains `concept: str \| None = None`, the last field | `line_item` and `filed_label` do not show which concept a value comes from, so Walmart's net sales and total revenues, or a company that changed concept between reports, look the same. The default `None` keeps U1 unchanged; U1 fills the field only after its own change |
+
+## 8. Change UC-4 (2026-12-15)
+
+Requested by the U3 Functional Design (plan Questions 18 and 22, review R1, and the approval of 2026-12-15) and applied in U3 Code Generation, Step 9.
+
+**State of the approval.** UC-4 changes shared types, so it needs the approval of the four owners of U0. It was applied at the instruction of Xihe Xu of 2026-12-15T22:09:40Z. The approval of the other three owners (Zheng Kang, Chengcheng Chen, Jiayi Luo) is pending and is not recorded here. If an owner asks for a change, this section and `domain.py` are revised through the workflow.
+
+Every new field has a default and stands after the earlier fields, so every call that built these types before keeps working. The types stay frozen. The meaning of each field is in `aidlc-docs/construction/u3-agent-and-question-service/functional-design/domain-entities.md`, Section 2.
+
+| Type | Change | Reason |
+| --- | --- | --- |
+| `StepKind` | New value `ANSWER_CHECK = "answer_check"`; the seven earlier values are unchanged | One step for each answer check (U3 plan Question 18). U4 shows it like the other kinds |
+| `ToolCallRecord` | New fields `call_id: str = ""`, `attempt: int = 1`, `status: str = "ok"`, `error_code: str \| None = None`, `started_ms: int = 0`, `duration_ms: int = 0` | The run log tells a call that ran from one that was refused, blocked, or failed, with its attempt and its time (FR-10.1, BR-U3-61, BR-U3-88) |
+| `RunRecord` | New fields `log_version: int = 1`, `run_id: str = ""`, `finished_at: str = ""`, `model: str = ""`, `status: str = ""`, `error_code: str \| None = None`, `executed_tool_calls: int = 0`, `repeated_tool_calls: int = 0`, `blocked_tool_calls: int = 0`, `budget_used: int = 0`, `model_calls: int = 0`, `second_attempt_reason: str \| None = None`, `output_errors: list[str] = []`, `failures_per_attempt: list[int] = []`, `removed_statement_count: int = 0`, `anomalies: list[str] = []`, `faults: list[str] = []`, `question_length: int = 0`, `conversation_reset: bool = False` | One line for every request, with its outcome, its four counts of tool calls, and what the check removed (FR-10.1, FR-8.8, BR-U3-59 to BR-U3-62, BR-U3-85, BR-U3-88) |
+
+Values. `ToolCallRecord.status` is `ok`, `error`, `repeated`, `blocked`, or `failed`. `RunRecord.status` is `answered`, `error`, or `cancelled`. The types do not check these values; the question service of U3 is their only producer.
+
+Test: `test_uc4_adds_fields_with_defaults_and_one_step_kind` in `tests/unit/test_domain.py` (UT-D1). No existing test was changed.

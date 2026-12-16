@@ -169,6 +169,7 @@ class StepKind(Enum):
     TOOL_ERROR = "tool_error"
     LIMIT_REACHED = "limit_reached"
     SECOND_ATTEMPT = "second_attempt"
+    ANSWER_CHECK = "answer_check"
 
 
 @dataclass(frozen=True)
@@ -337,17 +338,34 @@ class TokenUsage:
 
 @dataclass(frozen=True)
 class ToolCallRecord:
-    """One tool call in the run log (FR-10.1)."""
+    """One tool call in the run log (FR-10.1).
+
+    The fields after ``error`` were added by change UC-4 (U3). ``status`` is ``ok``,
+    ``error`` (an error result went back to the model), ``repeated`` (refused as a repeat),
+    ``blocked`` (over the limit, not run and not counted), or ``failed`` (the call ended
+    the question).
+    """
 
     name: str
     arguments: dict[str, object]
     returned_ids: list[str]
     error: str | None
+    call_id: str = ""
+    attempt: int = 1
+    status: str = "ok"
+    error_code: str | None = None
+    started_ms: int = 0
+    duration_ms: int = 0
 
 
 @dataclass(frozen=True)
 class RunRecord:
-    """One line of the run log (FR-10.1)."""
+    """One line of the run log (FR-10.1).
+
+    The fields from ``log_version`` on were added by change UC-4 (U3). ``status`` is
+    ``answered``, ``error``, or ``cancelled``. ``budget_used`` is ``executed_tool_calls``
+    plus ``repeated_tool_calls`` and never more than the limit of the question.
+    """
 
     started_at: str
     question: str
@@ -366,3 +384,22 @@ class RunRecord:
     limit_reached: bool = False
     second_attempt_used: bool = False
     error: str | None = None
+    log_version: int = 1
+    run_id: str = ""
+    finished_at: str = ""
+    model: str = ""
+    status: str = ""
+    error_code: str | None = None
+    executed_tool_calls: int = 0
+    repeated_tool_calls: int = 0
+    blocked_tool_calls: int = 0
+    budget_used: int = 0
+    model_calls: int = 0
+    second_attempt_reason: str | None = None
+    output_errors: list[str] = field(default_factory=list)
+    failures_per_attempt: list[int] = field(default_factory=list)
+    removed_statement_count: int = 0
+    anomalies: list[str] = field(default_factory=list)
+    faults: list[str] = field(default_factory=list)
+    question_length: int = 0
+    conversation_reset: bool = False
